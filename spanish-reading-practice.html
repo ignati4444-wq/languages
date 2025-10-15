@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spanish Reading Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #f5576c;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            color: #f5576c;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 50px 40px;
+            margin: 30px 0;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .card.listening {
+            border-color: #f5576c;
+            background: #fff5f7;
+        }
+        
+        .card.correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+            animation: correctPulse 0.5s ease;
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .word {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Georgia', serif;
+            margin-bottom: 15px;
+        }
+        
+        .transcription {
+            font-size: 1.2em;
+            color: #999;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .translation {
+            font-size: 1.4em;
+            color: #f5576c;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .english-equiv {
+            font-size: 1em;
+            color: #888;
+            font-style: italic;
+            max-width: 500px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .start-btn {
+            background: #f5576c;
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background: #e04555;
+            transform: translateY(-2px);
+        }
+        
+        .skip-btn {
+            background: #e5e7eb;
+            color: #666;
+        }
+        
+        .skip-btn:hover {
+            background: #d1d5db;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+        
+        .status.listening {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status.waiting {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            font-size: 1em;
+            color: #666;
+            min-height: 25px;
+        }
+        
+        #keyboard-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            margin-top: 20px;
+        }
+        
+        .settings {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .settings label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            gap: 10px;
+        }
+        
+        select {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 2px solid #e5e7eb;
+            font-size: 1em;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .translation-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Spanish Reading Practice</h1>
+        <div class="subtitle">Learn & Practice with English Translations</div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">Correct</div>
+                <div class="stat-value" id="correct-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Total</div>
+                <div class="stat-value" id="total-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Streak</div>
+                <div class="stat-value" id="streak-count">0</div>
+            </div>
+        </div>
+        
+        <div class="card" id="card">
+            <div>
+                <div class="word" id="word">Click Start</div>
+                <div class="transcription" id="transcription"></div>
+                
+                <div class="translation-section" id="translation-section">
+                    <div class="translation" id="translation"></div>
+                    <div class="english-equiv" id="english-equiv"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status waiting" id="status">
+            Click Start to begin practice
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <input type="text" id="keyboard-input" placeholder="Type the word and press Enter" class="hidden">
+        
+        <div class="controls">
+            <button class="start-btn" id="start-btn" onclick="toggleRecognition()">Start Voice</button>
+            <button class="skip-btn" onclick="nextWord()">Skip</button>
+        </div>
+        
+        <div class="settings">
+            <label>
+                Input Mode:
+                <select id="input-mode" onchange="changeInputMode()">
+                    <option value="voice">Voice Recognition</option>
+                    <option value="keyboard">Keyboard</option>
+                </select>
+            </label>
+            <label>
+                Difficulty:
+                <select id="difficulty" onchange="changeDifficulty()">
+                    <option value="basic">Basic Words</option>
+                    <option value="common">Common Words</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="phrases">Common Phrases</option>
+                    <option value="questions">Questions</option>
+                    <option value="food">Food & Dining</option>
+                    <option value="travel">Travel</option>
+                    <option value="business">Business</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        // Expanded word lists with translations
+        const wordLists = {
+            basic: [
+                {word: 'hola', trans: 'OH-lah', eng: 'hello / hi', equiv: 'Casual greeting for any time of day'},
+                {word: 'adiós', trans: 'ah-DYOHS', eng: 'goodbye', equiv: 'Farewell when leaving'},
+                {word: 'gracias', trans: 'GRAH-syahs', eng: 'thank you', equiv: 'Expression of gratitude'},
+                {word: 'por favor', trans: 'por fah-VOR', eng: 'please', equiv: 'Polite way to make a request'},
+                {word: 'de nada', trans: 'deh NAH-dah', eng: 'you\'re welcome', equiv: 'Response to "thank you", literally "it\'s nothing"'},
+                {word: 'sí', trans: 'see', eng: 'yes', equiv: 'Affirmative response'},
+                {word: 'no', trans: 'noh', eng: 'no', equiv: 'Negative response'},
+                {word: 'perdón', trans: 'pehr-DOHN', eng: 'sorry / excuse me', equiv: 'Apology or to get attention'},
+                {word: 'lo siento', trans: 'loh SYEN-toh', eng: 'I\'m sorry', equiv: 'Sincere apology'},
+                {word: 'bueno', trans: 'BWEH-noh', eng: 'good', equiv: 'Positive quality'},
+                {word: 'malo', trans: 'MAH-loh', eng: 'bad', equiv: 'Negative quality'},
+                {word: 'agua', trans: 'AH-gwah', eng: 'water', equiv: 'The liquid we drink'},
+                {word: 'pan', trans: 'pahn', eng: 'bread', equiv: 'Baked staple food'},
+                {word: 'leche', trans: 'LEH-cheh', eng: 'milk', equiv: 'Dairy drink'},
+                {word: 'casa', trans: 'KAH-sah', eng: 'house / home', equiv: 'Where you live'},
+                {word: 'familia', trans: 'fah-MEE-lyah', eng: 'family', equiv: 'Your relatives'},
+                {word: 'trabajo', trans: 'trah-BAH-hoh', eng: 'work / job', equiv: 'Employment or task'},
+                {word: 'tiempo', trans: 'TYEM-poh', eng: 'time / weather', equiv: 'Clock time or atmospheric conditions'},
+                {word: 'día', trans: 'DEE-ah', eng: 'day', equiv: 'A 24-hour period'},
+                {word: 'noche', trans: 'NOH-cheh', eng: 'night', equiv: 'Dark hours after sunset'},
+                {word: 'amigo', trans: 'ah-MEE-goh', eng: 'friend (male)', equiv: 'Male companion'},
+                {word: 'amiga', trans: 'ah-MEE-gah', eng: 'friend (female)', equiv: 'Female companion'},
+                {word: 'amor', trans: 'ah-MOR', eng: 'love', equiv: 'Deep affection'},
+                {word: 'persona', trans: 'pehr-SOH-nah', eng: 'person', equiv: 'An individual'},
+                {word: 'mujer', trans: 'moo-HEHR', eng: 'woman', equiv: 'Adult female person'},
+                {word: 'hombre', trans: 'OHM-breh', eng: 'man', equiv: 'Adult male person'},
+                {word: 'niño', trans: 'NEE-nyoh', eng: 'boy / child', equiv: 'Young male person'},
+                {word: 'niña', trans: 'NEE-nyah', eng: 'girl', equiv: 'Young female person'},
+                {word: 'madre', trans: 'MAH-dreh', eng: 'mother', equiv: 'Female parent'},
+                {word: 'padre', trans: 'PAH-dreh', eng: 'father', equiv: 'Male parent'}
+            ],
+            common: [
+                {word: 'hoy', trans: 'oy', eng: 'today', equiv: 'This current day'},
+                {word: 'mañana', trans: 'mah-NYAH-nah', eng: 'tomorrow / morning', equiv: 'The day after today, or morning hours'},
+                {word: 'ayer', trans: 'ah-YEHR', eng: 'yesterday', equiv: 'The day before today'},
+                {word: 'ahora', trans: 'ah-OH-rah', eng: 'now', equiv: 'At this moment'},
+                {word: 'luego', trans: 'LWEH-goh', eng: 'later / then', equiv: 'At a future time'},
+                {word: 'siempre', trans: 'SYEM-preh', eng: 'always', equiv: 'At all times'},
+                {word: 'nunca', trans: 'NOON-kah', eng: 'never', equiv: 'Not at any time'},
+                {word: 'a veces', trans: 'ah VEH-sehs', eng: 'sometimes', equiv: 'Occasionally'},
+                {word: 'mucho', trans: 'MOO-choh', eng: 'much / a lot', equiv: 'Large quantity'},
+                {word: 'poco', trans: 'POH-koh', eng: 'little / few', equiv: 'Small quantity'},
+                {word: 'muy', trans: 'mwee', eng: 'very', equiv: 'Intensifier'},
+                {word: 'más', trans: 'mahs', eng: 'more', equiv: 'Greater amount'},
+                {word: 'menos', trans: 'MEH-nohs', eng: 'less', equiv: 'Smaller amount'},
+                {word: 'bien', trans: 'byen', eng: 'well / good', equiv: 'In a good manner'},
+                {word: 'mal', trans: 'mahl', eng: 'badly / poorly', equiv: 'In a bad manner'},
+                {word: 'claro', trans: 'KLAH-roh', eng: 'clear / of course', equiv: 'Obvious or as agreement'},
+                {word: 'quizás', trans: 'kee-SAHS', eng: 'maybe / perhaps', equiv: 'Expressing possibility'},
+                {word: 'también', trans: 'tahm-BYEN', eng: 'also / too', equiv: 'In addition'},
+                {word: 'tampoco', trans: 'tahm-POH-koh', eng: 'neither / either', equiv: 'Negative "also"'},
+                {word: 'entender', trans: 'en-ten-DEHR', eng: 'to understand', equiv: 'To comprehend'},
+                {word: 'hablar', trans: 'ah-BLAHR', eng: 'to speak / to talk', equiv: 'To communicate with words'},
+                {word: 'escuchar', trans: 'es-koo-CHAHR', eng: 'to listen', equiv: 'To pay attention with ears'},
+                {word: 'leer', trans: 'leh-EHR', eng: 'to read', equiv: 'To look at written text'},
+                {word: 'escribir', trans: 'es-kree-BEER', eng: 'to write', equiv: 'To make letters and words'},
+                {word: 'saber', trans: 'sah-BEHR', eng: 'to know', equiv: 'To have knowledge'},
+                {word: 'pensar', trans: 'pen-SAHR', eng: 'to think', equiv: 'To use your mind'},
+                {word: 'querer', trans: 'keh-REHR', eng: 'to want / to love', equiv: 'To desire or care for'},
+                {word: 'poder', trans: 'poh-DEHR', eng: 'to be able / can', equiv: 'To have ability'},
+                {word: 'aquí', trans: 'ah-KEE', eng: 'here', equiv: 'In this place'},
+                {word: 'allí', trans: 'ah-YEE', eng: 'there', equiv: 'In that place'}
+            ],
+            intermediate: [
+                {word: 'salud', trans: 'sah-LOOD', eng: 'health', equiv: 'Physical and mental well-being'},
+                {word: 'felicidad', trans: 'feh-lee-see-DAHD', eng: 'happiness', equiv: 'State of joy'},
+                {word: 'problema', trans: 'proh-BLEH-mah', eng: 'problem', equiv: 'A difficulty'},
+                {word: 'solución', trans: 'soh-loo-SYON', eng: 'solution', equiv: 'An answer to a problem'},
+                {word: 'pregunta', trans: 'preh-GOON-tah', eng: 'question', equiv: 'Something you ask'},
+                {word: 'respuesta', trans: 'res-PWES-tah', eng: 'answer', equiv: 'Reply to a question'},
+                {word: 'historia', trans: 'ees-TOH-ryah', eng: 'history / story', equiv: 'Past events or narrative'},
+                {word: 'futuro', trans: 'foo-TOO-roh', eng: 'future', equiv: 'Time that hasn\'t happened'},
+                {word: 'presente', trans: 'preh-SEN-teh', eng: 'present', equiv: 'Current time'},
+                {word: 'pasado', trans: 'pah-SAH-doh', eng: 'past', equiv: 'Time already gone'},
+                {word: 'interesante', trans: 'een-teh-reh-SAHN-teh', eng: 'interesting', equiv: 'Catches attention'},
+                {word: 'importante', trans: 'eem-por-TAHN-teh', eng: 'important', equiv: 'Something that matters'},
+                {word: 'difícil', trans: 'dee-FEE-seel', eng: 'difficult', equiv: 'Hard to do'},
+                {word: 'fácil', trans: 'FAH-seel', eng: 'easy', equiv: 'Simple to do'},
+                {word: 'rápido', trans: 'RAH-pee-doh', eng: 'fast / quick', equiv: 'High speed'},
+                {word: 'lento', trans: 'LEN-toh', eng: 'slow', equiv: 'Low speed'},
+                {word: 'correcto', trans: 'koh-RREK-toh', eng: 'correct', equiv: 'Without mistakes'},
+                {word: 'incorrecto', trans: 'een-koh-RREK-toh', eng: 'incorrect', equiv: 'With mistakes'},
+                {word: 'hermoso', trans: 'ehr-MOH-soh', eng: 'beautiful', equiv: 'Pleasing to look at'},
+                {word: 'maravilloso', trans: 'mah-rah-vee-YOH-soh', eng: 'wonderful', equiv: 'Exceptionally good'},
+                {word: 'peligroso', trans: 'peh-lee-GROH-soh', eng: 'dangerous', equiv: 'Likely to cause harm'},
+                {word: 'seguro', trans: 'seh-GOO-roh', eng: 'safe / sure', equiv: 'Free from danger or certain'},
+                {word: 'posible', trans: 'poh-SEE-bleh', eng: 'possible', equiv: 'Can be done'},
+                {word: 'imposible', trans: 'eem-poh-SEE-bleh', eng: 'impossible', equiv: 'Cannot be done'},
+                {word: 'esperanza', trans: 'es-peh-RAHN-sah', eng: 'hope', equiv: 'Expectation for good'},
+                {word: 'sueño', trans: 'SWEH-nyoh', eng: 'dream / sleep', equiv: 'Aspiration or sleeping state'},
+                {word: 'objetivo', trans: 'ohb-heh-TEE-voh', eng: 'goal / objective', equiv: 'What you aim for'},
+                {word: 'éxito', trans: 'EK-see-toh', eng: 'success', equiv: 'Achievement of goals'},
+                {word: 'verdad', trans: 'vehr-DAHD', eng: 'truth', equiv: 'What is real and accurate'},
+                {word: 'mentira', trans: 'men-TEE-rah', eng: 'lie', equiv: 'False statement'}
+            ],
+            advanced: [
+                {word: 'logro', trans: 'LOH-groh', eng: 'achievement', equiv: 'Something accomplished'},
+                {word: 'educación', trans: 'eh-doo-kah-SYON', eng: 'education', equiv: 'Learning and knowledge'},
+                {word: 'desarrollo', trans: 'deh-sah-ROH-yoh', eng: 'development', equiv: 'Growth or progress'},
+                {word: 'sociedad', trans: 'soh-syeh-DAHD', eng: 'society', equiv: 'Community of people'},
+                {word: 'cultura', trans: 'kool-TOO-rah', eng: 'culture', equiv: 'Customs and arts'},
+                {word: 'tradición', trans: 'trah-dee-SYON', eng: 'tradition', equiv: 'Custom passed down'},
+                {word: 'moderno', trans: 'moh-DEHR-noh', eng: 'modern', equiv: 'Of the present time'},
+                {word: 'antiguo', trans: 'ahn-TEE-gwoh', eng: 'ancient / old', equiv: 'Very old, from long ago'},
+                {word: 'diferencia', trans: 'dee-feh-REN-syah', eng: 'difference', equiv: 'What makes things not the same'},
+                {word: 'semejanza', trans: 'seh-meh-HAHN-sah', eng: 'similarity', equiv: 'What makes things alike'},
+                {word: 'investigación', trans: 'een-ves-tee-gah-SYON', eng: 'research', equiv: 'Detailed study'},
+                {word: 'descubrimiento', trans: 'des-koo-bree-MYEN-toh', eng: 'discovery', equiv: 'Finding something new'},
+                {word: 'invención', trans: 'een-ven-SYON', eng: 'invention', equiv: 'Creating something new'},
+                {word: 'tecnología', trans: 'tek-noh-loh-HEE-ah', eng: 'technology', equiv: 'Applied science'},
+                {word: 'industria', trans: 'een-DOOS-tryah', eng: 'industry', equiv: 'Manufacturing sector'},
+                {word: 'economía', trans: 'eh-koh-noh-MEE-ah', eng: 'economy', equiv: 'System of money and trade'},
+                {word: 'política', trans: 'poh-LEE-tee-kah', eng: 'politics', equiv: 'Government and public affairs'},
+                {word: 'gobierno', trans: 'goh-BYEHR-noh', eng: 'government', equiv: 'Ruling authority'},
+                {word: 'independencia', trans: 'een-deh-pen-DEN-syah', eng: 'independence', equiv: 'Freedom from control'},
+                {word: 'responsabilidad', trans: 'res-pon-sah-bee-lee-DAHD', eng: 'responsibility', equiv: 'Duty to deal with something'}
+            ],
+            phrases: [
+                {word: '¿Cómo estás?', trans: 'KOH-moh es-TAHS', eng: 'How are you?', equiv: 'Informal way to ask about well-being'},
+                {word: '¿Cómo está usted?', trans: 'KOH-moh es-TAH oos-TED', eng: 'How are you? (formal)', equiv: 'Formal way to ask about well-being'},
+                {word: 'Estoy bien', trans: 'es-TOY byen', eng: 'I\'m fine', equiv: 'Standard positive response'},
+                {word: 'Muy bien', trans: 'mwee byen', eng: 'Very well', equiv: 'Enthusiastic positive response'},
+                {word: 'Hasta luego', trans: 'AHS-tah LWEH-goh', eng: 'See you later', equiv: 'Casual farewell'},
+                {word: 'Hasta mañana', trans: 'AHS-tah mah-NYAH-nah', eng: 'See you tomorrow', equiv: 'Farewell until next day'},
+                {word: 'Buenos días', trans: 'BWEH-nohs DEE-ahs', eng: 'Good morning', equiv: 'Morning greeting'},
+                {word: 'Buenas tardes', trans: 'BWEH-nahs TAR-des', eng: 'Good afternoon', equiv: 'Afternoon greeting'},
+                {word: 'Buenas noches', trans: 'BWEH-nahs NOH-ches', eng: 'Good evening / Good night', equiv: 'Evening greeting or bedtime farewell'},
+                {word: 'Me llamo', trans: 'meh YAH-moh', eng: 'My name is', equiv: 'Introducing yourself'},
+                {word: 'Mucho gusto', trans: 'MOO-choh GOOS-toh', eng: 'Nice to meet you', equiv: 'Polite greeting when meeting'},
+                {word: 'Encantado', trans: 'en-kahn-TAH-doh', eng: 'Delighted (male)', equiv: 'Pleased to meet you (said by males)'},
+                {word: '¿Cómo te llamas?', trans: 'KOH-moh teh YAH-mahs', eng: 'What\'s your name?', equiv: 'Informal way to ask someone\'s name'},
+                {word: 'No sé', trans: 'noh seh', eng: 'I don\'t know', equiv: 'Expressing lack of knowledge'},
+                {word: 'Con permiso', trans: 'kohn pehr-MEE-soh', eng: 'Excuse me', equiv: 'Asking to pass or leave'},
+                {word: 'Un momento', trans: 'oon moh-MEN-toh', eng: 'One moment', equiv: 'Asking someone to wait'},
+                {word: 'No hay problema', trans: 'noh eye proh-BLEH-mah', eng: 'No problem', equiv: 'Dismissing an issue'},
+                {word: 'No pasa nada', trans: 'noh PAH-sah NAH-dah', eng: 'It\'s okay', equiv: 'Don\'t worry about it'},
+                {word: 'Con mucho gusto', trans: 'kohn MOO-choh GOOS-toh', eng: 'With pleasure', equiv: 'Agreeing happily'},
+                {word: 'Que tengas buen día', trans: 'keh TEN-gahs bwen DEE-ah', eng: 'Have a good day', equiv: 'Wishing someone well'},
+                {word: 'Te quiero', trans: 'teh KYEH-roh', eng: 'I love you', equiv: 'Expression of affection'},
+                {word: 'Me gusta', trans: 'meh GOOS-tah', eng: 'I like it', equiv: 'Expressing enjoyment'},
+                {word: '¿Qué pasó?', trans: 'keh pah-SOH', eng: 'What happened?', equiv: 'Asking about an event'},
+                {word: 'Nos vemos', trans: 'nohs VEH-mohs', eng: 'See you', equiv: 'Casual farewell'},
+                {word: 'Bienvenido', trans: 'byen-veh-NEE-doh', eng: 'Welcome', equiv: 'Greeting a guest or newcomer'}
+            ],
+            questions: [
+                {word: '¿Cómo?', trans: 'KOH-moh', eng: 'How?', equiv: 'Asking about manner'},
+                {word: '¿Qué?', trans: 'keh', eng: 'What?', equiv: 'Asking about things'},
+                {word: '¿Dónde?', trans: 'DOHN-deh', eng: 'Where?', equiv: 'Asking about location'},
+                {word: '¿Cuándo?', trans: 'KWAHN-doh', eng: 'When?', equiv: 'Asking about time'},
+                {word: '¿Por qué?', trans: 'por keh', eng: 'Why?', equiv: 'Asking for reason'},
+                {word: '¿Quién?', trans: 'kyen', eng: 'Who?', equiv: 'Asking about people'},
+                {word: '¿Cuánto?', trans: 'KWAHN-toh', eng: 'How much?', equiv: 'Asking about quantity'},
+                {word: '¿Cuál?', trans: 'kwahl', eng: 'Which?', equiv: 'Asking to identify'},
+                {word: '¿De quién?', trans: 'deh kyen', eng: 'Whose?', equiv: 'Asking about possession'},
+                {word: '¿De dónde?', trans: 'deh DOHN-deh', eng: 'From where?', equiv: 'Asking about origin'},
+                {word: '¿A dónde?', trans: 'ah DOHN-deh', eng: 'To where?', equiv: 'Asking about destination'},
+                {word: '¿Para qué?', trans: 'PAH-rah keh', eng: 'What for?', equiv: 'Asking about purpose'},
+                {word: '¿Cuánto tiempo?', trans: 'KWAHN-toh TYEM-poh', eng: 'How long?', equiv: 'Asking about duration'},
+                {word: '¿Hablas inglés?', trans: 'AH-blahs een-GLES', eng: 'Do you speak English?', equiv: 'Asking if someone speaks English'},
+                {word: '¿Puedo preguntar?', trans: 'PWEH-doh preh-goon-TAHR', eng: 'May I ask?', equiv: 'Politely requesting to ask'}
+            ],
+            food: [
+                {word: 'comida', trans: 'koh-MEE-dah', eng: 'food', equiv: 'Things we eat'},
+                {word: 'desayuno', trans: 'deh-sah-YOO-noh', eng: 'breakfast', equiv: 'Morning meal'},
+                {word: 'almuerzo', trans: 'ahl-MWEHR-soh', eng: 'lunch', equiv: 'Midday meal'},
+                {word: 'cena', trans: 'SEH-nah', eng: 'dinner', equiv: 'Evening meal'},
+                {word: 'café', trans: 'kah-FEH', eng: 'coffee', equiv: 'Hot caffeinated drink'},
+                {word: 'té', trans: 'teh', eng: 'tea', equiv: 'Hot drink from leaves'},
+                {word: 'jugo', trans: 'HOO-goh', eng: 'juice', equiv: 'Liquid from fruits'},
+                {word: 'carne', trans: 'KAR-neh', eng: 'meat', equiv: 'Animal flesh as food'},
+                {word: 'pescado', trans: 'pes-KAH-doh', eng: 'fish', equiv: 'Aquatic animal as food'},
+                {word: 'pollo', trans: 'POH-yoh', eng: 'chicken', equiv: 'Poultry meat'},
+                {word: 'verduras', trans: 'vehr-DOO-rahs', eng: 'vegetables', equiv: 'Plant foods'},
+                {word: 'frutas', trans: 'FROO-tahs', eng: 'fruits', equiv: 'Sweet plant products'},
+                {word: 'manzana', trans: 'mahn-SAH-nah', eng: 'apple', equiv: 'Round fruit'},
+                {word: 'plátano', trans: 'PLAH-tah-noh', eng: 'banana', equiv: 'Yellow curved fruit'},
+                {word: 'papa', trans: 'PAH-pah', eng: 'potato', equiv: 'Starchy vegetable'},
+                {word: 'ensalada', trans: 'en-sah-LAH-dah', eng: 'salad', equiv: 'Mixed vegetables dish'},
+                {word: 'sopa', trans: 'SOH-pah', eng: 'soup', equiv: 'Hot liquid dish'},
+                {word: 'arroz', trans: 'ah-ROHS', eng: 'rice', equiv: 'Grain staple food'},
+                {word: 'frijoles', trans: 'free-HOH-les', eng: 'beans', equiv: 'Legume food'},
+                {word: 'queso', trans: 'KEH-soh', eng: 'cheese', equiv: 'Dairy product'},
+                {word: 'mantequilla', trans: 'mahn-teh-KEE-yah', eng: 'butter', equiv: 'Dairy fat'},
+                {word: 'azúcar', trans: 'ah-SOO-kar', eng: 'sugar', equiv: 'Sweet white crystals'},
+                {word: 'sal', trans: 'sahl', eng: 'salt', equiv: 'White seasoning'},
+                {word: 'delicioso', trans: 'deh-lee-SYOH-soh', eng: 'delicious', equiv: 'Tasting very good'},
+                {word: 'Buen provecho', trans: 'bwen proh-VEH-choh', eng: 'Enjoy your meal', equiv: 'Said before eating'}
+            ],
+            travel: [
+                {word: 'viaje', trans: 'VYAH-heh', eng: 'trip / journey', equiv: 'Travel to another place'},
+                {word: 'avión', trans: 'ah-VYON', eng: 'airplane', equiv: 'Flying vehicle'},
+                {word: 'tren', trans: 'tren', eng: 'train', equiv: 'Railway transport'},
+                {word: 'autobús', trans: 'ow-toh-BOOS', eng: 'bus', equiv: 'Large passenger vehicle'},
+                {word: 'coche', trans: 'KOH-cheh', eng: 'car', equiv: 'Personal vehicle'},
+                {word: 'taxi', trans: 'TAHK-see', eng: 'taxi', equiv: 'Hired car with driver'},
+                {word: 'metro', trans: 'MEH-troh', eng: 'subway', equiv: 'Underground train'},
+                {word: 'estación', trans: 'es-tah-SYON', eng: 'station', equiv: 'Transport terminal'},
+                {word: 'aeropuerto', trans: 'ah-eh-roh-PWEHR-toh', eng: 'airport', equiv: 'Where planes depart'},
+                {word: 'hotel', trans: 'oh-TEL', eng: 'hotel', equiv: 'Temporary lodging'},
+                {word: 'pasaporte', trans: 'pah-sah-POR-teh', eng: 'passport', equiv: 'Travel document'},
+                {word: 'boleto', trans: 'boh-LEH-toh', eng: 'ticket', equiv: 'Travel pass'},
+                {word: 'equipaje', trans: 'eh-kee-PAH-heh', eng: 'luggage', equiv: 'Suitcases and bags'},
+                {word: 'mapa', trans: 'MAH-pah', eng: 'map', equiv: 'Visual location guide'},
+                {word: 'calle', trans: 'KAH-yeh', eng: 'street', equiv: 'City road'},
+                {word: 'ciudad', trans: 'syoo-DAHD', eng: 'city', equiv: 'Large populated area'},
+                {word: 'país', trans: 'pah-EES', eng: 'country', equiv: 'Nation'},
+                {word: 'museo', trans: 'moo-SEH-oh', eng: 'museum', equiv: 'Place exhibiting artifacts'},
+                {word: 'restaurante', trans: 'res-tow-RAHN-teh', eng: 'restaurant', equiv: 'Place to eat meals'},
+                {word: 'tienda', trans: 'TYEN-dah', eng: 'store / shop', equiv: 'Place to buy things'},
+                {word: '¿Dónde está el baño?', trans: 'DOHN-deh es-TAH el BAH-nyoh', eng: 'Where is the bathroom?', equiv: 'Important travel question'},
+                {word: 'Estoy perdido', trans: 'es-TOY pehr-DEE-doh', eng: 'I am lost (male)', equiv: 'Asking for directions'},
+                {word: 'Ayuda por favor', trans: 'ah-YOO-dah por fah-VOR', eng: 'Help please', equiv: 'Requesting assistance'}
+            ],
+            business: [
+                {word: 'trabajo', trans: 'trah-BAH-hoh', eng: 'work / job', equiv: 'Employment'},
+                {word: 'empresa', trans: 'em-PREH-sah', eng: 'company', equiv: 'Business organization'},
+                {word: 'oficina', trans: 'oh-fee-SEE-nah', eng: 'office', equiv: 'Workplace'},
+                {word: 'reunión', trans: 'reh-oo-NYON', eng: 'meeting', equiv: 'Gathering for discussion'},
+                {word: 'proyecto', trans: 'proh-YEK-toh', eng: 'project', equiv: 'Planned undertaking'},
+                {word: 'dinero', trans: 'dee-NEH-roh', eng: 'money', equiv: 'Currency'},
+                {word: 'negocio', trans: 'neh-GOH-syoh', eng: 'business', equiv: 'Commercial activity'},
+                {word: 'contrato', trans: 'kohn-TRAH-toh', eng: 'contract', equiv: 'Legal agreement'},
+                {word: 'acuerdo', trans: 'ah-KWEHR-doh', eng: 'agreement', equiv: 'Mutual understanding'},
+                {word: 'cliente', trans: 'klee-EN-teh', eng: 'client / customer', equiv: 'Person buying services'},
+                {word: 'socio', trans: 'SOH-syoh', eng: 'partner', equiv: 'Business associate'},
+                {word: 'director', trans: 'dee-rek-TOR', eng: 'director', equiv: 'Company leader'},
+                {word: 'gerente', trans: 'heh-REN-teh', eng: 'manager', equiv: 'Person managing operations'},
+                {word: 'empleado', trans: 'em-pleh-AH-doh', eng: 'employee', equiv: 'Worker'},
+                {word: 'salario', trans: 'sah-LAH-ryoh', eng: 'salary', equiv: 'Payment for work'},
+                {word: 'documento', trans: 'doh-koo-MEN-toh', eng: 'document', equiv: 'Official paper'},
+                {word: 'informe', trans: 'een-FOR-meh', eng: 'report', equiv: 'Written account'},
+                {word: 'presentación', trans: 'preh-sen-tah-SYON', eng: 'presentation', equiv: 'Formal showing of info'},
+                {word: 'urgente', trans: 'oor-HEN-teh', eng: 'urgent', equiv: 'Needing immediate attention'},
+                {word: 'eficaz', trans: 'eh-fee-KAHS', eng: 'effective', equiv: 'Producing desired results'}
+            ]
+        };
+
+        let recognition;
+        let isListening = false;
+        let currentWordList = wordLists.basic;
+        let currentIndex = 0;
+        let correctCount = 0;
+        let totalCount = 0;
+        let streakCount = 0;
+        let inputMode = 'voice';
+
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function init() {
+            currentWordList = shuffle(currentWordList);
+            showWord();
+            
+            const keyboardInput = document.getElementById('keyboard-input');
+            keyboardInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const typed = keyboardInput.value;
+                    document.getElementById('feedback').textContent = `You typed: "${typed}"`;
+                    checkWord(typed);
+                    keyboardInput.value = '';
+                }
+            });
+            
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'es-ES';
+                recognition.continuous = true;
+                recognition.interimResults = false;
+                
+                recognition.onresult = (event) => {
+                    const last = event.results.length - 1;
+                    const spoken = event.results[last][0].transcript.toLowerCase().trim();
+                    
+                    document.getElementById('feedback').textContent = `You said: "${spoken}"`;
+                    checkWord(spoken);
+                };
+                
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    if (event.error === 'no-speech') {
+                        return;
+                    }
+                    if (event.error === 'not-allowed' || event.error === 'network') {
+                        document.getElementById('feedback').textContent = '⚠️ Speech recognition not working. Try Keyboard mode instead!';
+                        document.getElementById('status').textContent = '⚠️ Switch to Keyboard mode or try Chrome/Firefox';
+                        document.getElementById('status').className = 'status waiting';
+                        if (isListening) {
+                            toggleRecognition();
+                        }
+                    }
+                };
+                
+                recognition.onend = () => {
+                    if (isListening) {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.error('Could not restart recognition:', e);
+                        }
+                    }
+                };
+            } else {
+                document.getElementById('feedback').textContent = '⚠️ Speech recognition not available. Use Keyboard mode!';
+                document.getElementById('input-mode').value = 'keyboard';
+                changeInputMode();
+            }
+        }
+
+        function showWord() {
+            const current = currentWordList[currentIndex];
+            document.getElementById('word').textContent = current.word;
+            document.getElementById('transcription').textContent = current.trans;
+            document.getElementById('translation').textContent = current.eng;
+            document.getElementById('english-equiv').textContent = current.equiv;
+            document.getElementById('card').className = 'card';
+        }
+
+        function checkWord(spoken) {
+            const current = currentWordList[currentIndex];
+            const target = current.word.toLowerCase().replace(/[.,!?¿¡]/g, '').trim();
+            const spokenClean = spoken.toLowerCase().replace(/[.,!?¿¡]/g, '').trim();
+            
+            if (spokenClean === target || spokenClean.includes(target) || target.includes(spokenClean)) {
+                correctCount++;
+                streakCount++;
+                totalCount++;
+                
+                document.getElementById('card').className = 'card correct';
+                document.getElementById('feedback').textContent = '✓ Correct!';
+                
+                updateStats();
+                
+                setTimeout(() => {
+                    nextWord();
+                }, 800);
+            }
+        }
+
+        function nextWord() {
+            currentIndex++;
+            if (currentIndex >= currentWordList.length) {
+                currentIndex = 0;
+                currentWordList = shuffle(currentWordList);
+            }
+            
+            showWord();
+            document.getElementById('feedback').textContent = '';
+        }
+
+        function toggleRecognition() {
+            if (!recognition) {
+                alert('Speech recognition not initialized!');
+                return;
+            }
+            
+            isListening = !isListening;
+            const btn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            const card = document.getElementById('card');
+            
+            if (isListening) {
+                recognition.start();
+                btn.textContent = 'Stop Voice';
+                btn.style.background = '#dc2626';
+                status.textContent = '🎤 Listening... Say the word!';
+                status.className = 'status listening';
+                card.classList.add('listening');
+            } else {
+                recognition.stop();
+                btn.textContent = 'Start Voice';
+                btn.style.background = '#f5576c';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+                card.classList.remove('listening');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('total-count').textContent = totalCount;
+            document.getElementById('streak-count').textContent = streakCount;
+        }
+
+        function changeDifficulty() {
+            const difficulty = document.getElementById('difficulty').value;
+            currentWordList = shuffle([...wordLists[difficulty]]);
+            currentIndex = 0;
+            streakCount = 0;
+            showWord();
+            updateStats();
+        }
+
+        function changeInputMode() {
+            inputMode = document.getElementById('input-mode').value;
+            const keyboardInput = document.getElementById('keyboard-input');
+            const startBtn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            
+            if (inputMode === 'keyboard') {
+                if (isListening) {
+                    toggleRecognition();
+                }
+                
+                keyboardInput.classList.remove('hidden');
+                startBtn.style.display = 'none';
+                status.textContent = '⌨️ Type the word and press Enter';
+                status.className = 'status listening';
+                keyboardInput.focus();
+            } else {
+                keyboardInput.classList.add('hidden');
+                startBtn.style.display = 'inline-block';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
