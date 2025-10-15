@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cantonese Reading Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #f5576c;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            color: #f5576c;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 50px 40px;
+            margin: 30px 0;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .card.listening {
+            border-color: #f5576c;
+            background: #fff5f7;
+        }
+        
+        .card.correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+            animation: correctPulse 0.5s ease;
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .word {
+            font-size: 4em;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif;
+            margin-bottom: 15px;
+        }
+        
+        .transcription {
+            font-size: 1.3em;
+            color: #999;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .translation {
+            font-size: 1.4em;
+            color: #f5576c;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .english-equiv {
+            font-size: 1em;
+            color: #888;
+            font-style: italic;
+            max-width: 500px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .start-btn {
+            background: #f5576c;
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background: #e0455a;
+            transform: translateY(-2px);
+        }
+        
+        .skip-btn {
+            background: #e5e7eb;
+            color: #666;
+        }
+        
+        .skip-btn:hover {
+            background: #d1d5db;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+        
+        .status.listening {
+            background: #fce7f3;
+            color: #be185d;
+        }
+        
+        .status.waiting {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            font-size: 1em;
+            color: #666;
+            min-height: 25px;
+        }
+        
+        #keyboard-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            margin-top: 20px;
+        }
+        
+        .settings {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .settings label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            gap: 10px;
+        }
+        
+        select {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 2px solid #e5e7eb;
+            font-size: 1em;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .translation-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Cantonese Reading Practice</h1>
+        <div class="subtitle">Learn & Practice with English Translations</div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">Correct</div>
+                <div class="stat-value" id="correct-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Total</div>
+                <div class="stat-value" id="total-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Streak</div>
+                <div class="stat-value" id="streak-count">0</div>
+            </div>
+        </div>
+        
+        <div class="card" id="card">
+            <div>
+                <div class="word" id="word">Click Start</div>
+                <div class="transcription" id="transcription"></div>
+                
+                <div class="translation-section" id="translation-section">
+                    <div class="translation" id="translation"></div>
+                    <div class="english-equiv" id="english-equiv"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status waiting" id="status">
+            Click Start to begin practice
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <input type="text" id="keyboard-input" placeholder="Type the characters and press Enter" class="hidden">
+        
+        <div class="controls">
+            <button class="start-btn" id="start-btn" onclick="toggleRecognition()">Start Voice</button>
+            <button class="skip-btn" onclick="nextWord()">Skip</button>
+        </div>
+        
+        <div class="settings">
+            <label>
+                Input Mode:
+                <select id="input-mode" onchange="changeInputMode()">
+                    <option value="voice">Voice Recognition</option>
+                    <option value="keyboard">Keyboard</option>
+                </select>
+            </label>
+            <label>
+                Difficulty:
+                <select id="difficulty" onchange="changeDifficulty()">
+                    <option value="basic">Basic Words</option>
+                    <option value="common">Common Words</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="phrases">Common Phrases</option>
+                    <option value="questions">Questions</option>
+                    <option value="food">Food & Dining</option>
+                    <option value="travel">Travel</option>
+                    <option value="family">Family</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        // Expanded Cantonese word lists with Jyutping romanization
+        const wordLists = {
+            basic: [
+                {word: '你好', trans: 'nei5 hou2', eng: 'hello', equiv: 'Standard greeting, literally "you good"'},
+                {word: '早晨', trans: 'zou2 san4', eng: 'good morning', equiv: 'Morning greeting, literally "early morning"'},
+                {word: '唔該', trans: 'm4 goi1', eng: 'thank you / excuse me', equiv: 'Used for thanking service or getting attention'},
+                {word: '多謝', trans: 'do1 ze6', eng: 'thank you', equiv: 'Used for thanking gifts or favors'},
+                {word: '唔使', trans: 'm4 sai2', eng: 'no need / you\'re welcome', equiv: 'Response to thanks, literally "no need"'},
+                {word: '係', trans: 'hai6', eng: 'yes / is', equiv: 'Affirmative or to be verb'},
+                {word: '唔係', trans: 'm4 hai6', eng: 'no / is not', equiv: 'Negative, literally "not is"'},
+                {word: '好', trans: 'hou2', eng: 'good / okay', equiv: 'General positive word'},
+                {word: '唔好', trans: 'm4 hou2', eng: 'not good / don\'t', equiv: 'Negative command or quality'},
+                {word: '對唔住', trans: 'deoi3 m4 zyu6', eng: 'sorry', equiv: 'Apology, literally "facing not living"'},
+                {word: '水', trans: 'seoi2', eng: 'water', equiv: 'The liquid we drink'},
+                {word: '飯', trans: 'faan6', eng: 'rice / meal', equiv: 'Cooked rice or a meal'},
+                {word: '麵包', trans: 'min6 baau1', eng: 'bread', equiv: 'Baked staple food'},
+                {word: '奶', trans: 'naai5', eng: 'milk', equiv: 'Dairy drink'},
+                {word: '屋企', trans: 'uk1 kei2', eng: 'home', equiv: 'Where you live, literally "house foundation"'},
+                {word: '家庭', trans: 'gaa1 ting4', eng: 'family', equiv: 'Your relatives and household'},
+                {word: '工作', trans: 'gung1 zok3', eng: 'work / job', equiv: 'Employment or task'},
+                {word: '時間', trans: 'si4 gaan3', eng: 'time', equiv: 'Duration or point in time'},
+                {word: '日', trans: 'jat6', eng: 'day', equiv: 'A 24-hour period or daytime'},
+                {word: '夜', trans: 'je6', eng: 'night', equiv: 'Evening time'},
+                {word: '朋友', trans: 'pang4 jau5', eng: 'friend', equiv: 'A close companion'},
+                {word: '愛', trans: 'oi3', eng: 'love', equiv: 'Deep affection and care'},
+                {word: '人', trans: 'jan4', eng: 'person', equiv: 'A human being'},
+                {word: '女人', trans: 'neoi5 jan4', eng: 'woman', equiv: 'Adult female person'},
+                {word: '男人', trans: 'naam4 jan4', eng: 'man', equiv: 'Adult male person'},
+                {word: '細路', trans: 'sai3 lou6', eng: 'child', equiv: 'A young person'},
+                {word: '媽媽', trans: 'maa4 maa1', eng: 'mom / mother', equiv: 'Your female parent'},
+                {word: '爸爸', trans: 'baa4 baa1', eng: 'dad / father', equiv: 'Your male parent'},
+                {word: '仔', trans: 'zai2', eng: 'son / boy', equiv: 'Male child'},
+                {word: '女', trans: 'neoi5', eng: 'daughter / girl', equiv: 'Female child'}
+            ],
+            common: [
+                {word: '今日', trans: 'gam1 jat6', eng: 'today', equiv: 'This current day, literally "now day"'},
+                {word: '聽日', trans: 'ting1 jat6', eng: 'tomorrow', equiv: 'The day after today'},
+                {word: '尋日', trans: 'cam4 jat6', eng: 'yesterday', equiv: 'The day before today'},
+                {word: '而家', trans: 'ji4 gaa1', eng: 'now', equiv: 'At this moment'},
+                {word: '之後', trans: 'zi1 hau6', eng: 'after / later', equiv: 'At a future time'},
+                {word: '經常', trans: 'ging1 soeng4', eng: 'always / often', equiv: 'Frequently or all the time'},
+                {word: '從來', trans: 'cung4 loi4', eng: 'never', equiv: 'Not at any time in the past'},
+                {word: '有時', trans: 'jau5 si4', eng: 'sometimes', equiv: 'Occasionally, not always'},
+                {word: '好多', trans: 'hou2 do1', eng: 'many / a lot', equiv: 'Large quantity'},
+                {word: '好少', trans: 'hou2 siu2', eng: 'very few / rarely', equiv: 'Small quantity or infrequent'},
+                {word: '可能', trans: 'ho2 nang4', eng: 'maybe / possible', equiv: 'Expressing possibility'},
+                {word: '梗係', trans: 'gang2 hai6', eng: 'of course', equiv: 'Strong agreement, literally "definitely is"'},
+                {word: '應該', trans: 'jing1 goi1', eng: 'should', equiv: 'Expressing obligation or expectation'},
+                {word: '明白', trans: 'ming4 baak6', eng: 'understand', equiv: 'To comprehend'},
+                {word: '唔明', trans: 'm4 ming4', eng: 'don\'t understand', equiv: 'Not comprehending'},
+                {word: '講', trans: 'gong2', eng: 'to speak / to say', equiv: 'The action of talking'},
+                {word: '聽', trans: 'teng1', eng: 'to listen / to hear', equiv: 'To pay attention with ears'},
+                {word: '睇', trans: 'tai2', eng: 'to look / to watch', equiv: 'To see or view'},
+                {word: '寫', trans: 'se2', eng: 'to write', equiv: 'To make words on paper'},
+                {word: '知', trans: 'zi1', eng: 'to know', equiv: 'To have knowledge'},
+                {word: '諗', trans: 'nam2', eng: 'to think', equiv: 'To use your mind'},
+                {word: '想', trans: 'soeng2', eng: 'to want / to think', equiv: 'To desire or consider'},
+                {word: '鍾意', trans: 'zung1 ji3', eng: 'to like / to love', equiv: 'To have affection for'},
+                {word: '需要', trans: 'seoi1 jiu3', eng: 'to need', equiv: 'To require something'},
+                {word: '可以', trans: 'ho2 ji5', eng: 'can / may', equiv: 'Permission or ability'},
+                {word: '唔可以', trans: 'm4 ho2 ji5', eng: 'cannot / not allowed', equiv: 'Forbidden or impossible'},
+                {word: '一定', trans: 'jat1 ding6', eng: 'definitely / must', equiv: 'Certainty or requirement'},
+                {word: '呢度', trans: 'ni1 dou6', eng: 'here', equiv: 'This place'},
+                {word: '嗰度', trans: 'go2 dou6', eng: 'there', equiv: 'That place'},
+                {word: '邊度', trans: 'bin1 dou6', eng: 'where', equiv: 'Which place'}
+            ],
+            intermediate: [
+                {word: '健康', trans: 'gin6 hong1', eng: 'health', equiv: 'Physical and mental well-being'},
+                {word: '快樂', trans: 'faai3 lok6', eng: 'happiness', equiv: 'State of joy and contentment'},
+                {word: '問題', trans: 'man6 tai4', eng: 'problem / question', equiv: 'A difficulty or inquiry'},
+                {word: '解決', trans: 'gaai2 kyut3', eng: 'to solve', equiv: 'To find a solution'},
+                {word: '答案', trans: 'daap3 on3', eng: 'answer', equiv: 'Response to a question'},
+                {word: '歷史', trans: 'lik6 si2', eng: 'history', equiv: 'Past events'},
+                {word: '故事', trans: 'gu3 si6', eng: 'story', equiv: 'A narrative or tale'},
+                {word: '將來', trans: 'zoeng1 loi4', eng: 'future', equiv: 'Time that hasn\'t happened yet'},
+                {word: '現在', trans: 'jin6 zoi6', eng: 'present / now', equiv: 'Current time'},
+                {word: '過去', trans: 'gwo3 heoi3', eng: 'past', equiv: 'Time that already happened'},
+                {word: '有趣', trans: 'jau5 ceoi3', eng: 'interesting', equiv: 'Catching attention'},
+                {word: '重要', trans: 'zung6 jiu3', eng: 'important', equiv: 'Having significance'},
+                {word: '困難', trans: 'kwan3 naan4', eng: 'difficult', equiv: 'Not easy to do'},
+                {word: '容易', trans: 'jung4 ji6', eng: 'easy', equiv: 'Simple to do'},
+                {word: '快', trans: 'faai3', eng: 'fast', equiv: 'At high speed'},
+                {word: '慢', trans: 'maan6', eng: 'slow', equiv: 'At low speed'},
+                {word: '啱', trans: 'ngaam1', eng: 'correct / right', equiv: 'Without mistakes or just right'},
+                {word: '錯', trans: 'co3', eng: 'wrong / mistake', equiv: 'Incorrect or error'},
+                {word: '靚', trans: 'leng3', eng: 'beautiful / pretty', equiv: 'Pleasing to look at'},
+                {word: '好好', trans: 'hou2 hou2', eng: 'very good / excellent', equiv: 'Exceptionally positive'},
+                {word: '危險', trans: 'ngai4 him2', eng: 'dangerous', equiv: 'Likely to cause harm'},
+                {word: '安全', trans: 'on1 cyun4', eng: 'safe', equiv: 'Free from danger'},
+                {word: '清楚', trans: 'cing1 co2', eng: 'clear', equiv: 'Easy to understand or see'},
+                {word: '模糊', trans: 'mou4 wu4', eng: 'unclear / blurry', equiv: 'Hard to see or understand'},
+                {word: '希望', trans: 'hei1 mong6', eng: 'hope', equiv: 'Expectation for something good'},
+                {word: '夢想', trans: 'mung6 soeng2', eng: 'dream / aspiration', equiv: 'A cherished goal'},
+                {word: '目標', trans: 'muk6 biu1', eng: 'goal / objective', equiv: 'What you aim to achieve'},
+                {word: '成功', trans: 'sing4 gung1', eng: 'success', equiv: 'Achievement of goals'},
+                {word: '失敗', trans: 'sat1 baai6', eng: 'failure', equiv: 'Not achieving goals'},
+                {word: '努力', trans: 'nou5 lik6', eng: 'effort / to work hard', equiv: 'Trying your best'}
+            ],
+            advanced: [
+                {word: '成就', trans: 'sing4 zau6', eng: 'achievement', equiv: 'Something accomplished successfully'},
+                {word: '教育', trans: 'gaau3 juk6', eng: 'education', equiv: 'Learning and knowledge acquired'},
+                {word: '發展', trans: 'faat3 zin2', eng: 'development', equiv: 'Growth or progress'},
+                {word: '社會', trans: 'se5 wui2', eng: 'society', equiv: 'Community of people'},
+                {word: '文化', trans: 'man4 faa3', eng: 'culture', equiv: 'Customs and arts of civilization'},
+                {word: '傳統', trans: 'cyun4 tung2', eng: 'tradition', equiv: 'Customs passed through generations'},
+                {word: '現代', trans: 'jin6 doi6', eng: 'modern', equiv: 'Of the present time'},
+                {word: '古代', trans: 'gu2 doi6', eng: 'ancient', equiv: 'Very old, from long ago'},
+                {word: '分別', trans: 'fan1 bit6', eng: 'difference', equiv: 'What makes things different'},
+                {word: '相似', trans: 'soeng1 ci5', eng: 'similarity', equiv: 'What makes things alike'},
+                {word: '研究', trans: 'jin4 gau3', eng: 'research', equiv: 'Detailed study of a subject'},
+                {word: '發現', trans: 'faat3 jin6', eng: 'discovery', equiv: 'Finding something new'},
+                {word: '發明', trans: 'faat3 ming4', eng: 'invention', equiv: 'Creating something new'},
+                {word: '科技', trans: 'fo1 gei6', eng: 'technology', equiv: 'Application of science'},
+                {word: '工業', trans: 'gung1 jip6', eng: 'industry', equiv: 'Manufacturing and business'},
+                {word: '經濟', trans: 'ging1 zai3', eng: 'economy', equiv: 'System of money and trade'},
+                {word: '政治', trans: 'zing3 zi6', eng: 'politics', equiv: 'Government and public affairs'},
+                {word: '政府', trans: 'zing3 fu2', eng: 'government', equiv: 'The ruling authority'},
+                {word: '獨立', trans: 'duk6 laap6', eng: 'independence', equiv: 'Freedom from control'},
+                {word: '責任', trans: 'zaak3 jam6', eng: 'responsibility', equiv: 'Duty to deal with something'},
+                {word: '影響', trans: 'jing2 hoeng2', eng: 'influence / impact', equiv: 'Effect on something'},
+                {word: '環境', trans: 'waan4 ging2', eng: 'environment', equiv: 'Surroundings and conditions'},
+                {word: '機會', trans: 'gei1 wui6', eng: 'opportunity', equiv: 'Chance to do something'},
+                {word: '挑戰', trans: 'tiu1 zin3', eng: 'challenge', equiv: 'Difficult task or situation'},
+                {word: '改變', trans: 'goi2 bin3', eng: 'change', equiv: 'To make or become different'}
+            ],
+            phrases: [
+                {word: '你好嗎？', trans: 'nei5 hou2 maa3?', eng: 'How are you?', equiv: 'Common way to ask about well-being'},
+                {word: '幾好', trans: 'gei2 hou2', eng: 'quite good / pretty good', equiv: 'Standard positive response'},
+                {word: '拜拜', trans: 'baai1 baai3', eng: 'bye bye', equiv: 'Casual farewell'},
+                {word: '再見', trans: 'zoi3 gin3', eng: 'goodbye', equiv: 'More formal farewell, literally "see again"'},
+                {word: '我叫', trans: 'ngo5 giu3', eng: 'my name is / I\'m called', equiv: 'Used to introduce yourself'},
+                {word: '好高興認識你', trans: 'hou2 gou1 hing3 jing6 sik1 nei5', eng: 'nice to meet you', equiv: 'Polite greeting when meeting someone'},
+                {word: '你叫咩名？', trans: 'nei5 giu3 me1 meng2?', eng: 'what\'s your name?', equiv: 'Asking someone\'s name'},
+                {word: '唔知', trans: 'm4 zi1', eng: 'don\'t know', equiv: 'Expressing lack of knowledge'},
+                {word: '唔緊要', trans: 'm4 gan2 jiu3', eng: 'it doesn\'t matter / no problem', equiv: 'Dismissing concern'},
+                {word: '冇問題', trans: 'mou5 man6 tai4', eng: 'no problem', equiv: 'Everything is fine'},
+                {word: '幫我', trans: 'bong1 ngo5', eng: 'help me', equiv: 'Requesting assistance'},
+                {word: '唔該曬', trans: 'm4 goi1 saai3', eng: 'thank you very much', equiv: 'Enhanced thanks for service'},
+                {word: '好耐冇見', trans: 'hou2 noi6 mou5 gin3', eng: 'long time no see', equiv: 'Greeting after not meeting for a while'},
+                {word: '有咩事？', trans: 'jau5 me1 si6?', eng: 'what\'s the matter?', equiv: 'Asking what happened'},
+                {word: '行先', trans: 'haang4 sin1', eng: 'see you / bye for now', equiv: 'Casual farewell, literally "go first"'},
+                {word: '食飯未？', trans: 'sik6 faan6 mei6?', eng: 'have you eaten?', equiv: 'Common greeting showing care'},
+                {word: '幾錢？', trans: 'gei2 cin2?', eng: 'how much?', equiv: 'Asking the price'},
+                {word: '幾點？', trans: 'gei2 dim2?', eng: 'what time?', equiv: 'Asking for the time'},
+                {word: '喺邊度？', trans: 'hai2 bin1 dou6?', eng: 'where is it?', equiv: 'Asking for location'},
+                {word: '係咪？', trans: 'hai6 mi1?', eng: 'is it? / right?', equiv: 'Seeking confirmation'},
+                {word: '我愛你', trans: 'ngo5 oi3 nei5', eng: 'I love you', equiv: 'Expression of deep affection'},
+                {word: '加油', trans: 'gaa1 jau4', eng: 'add oil / keep going', equiv: 'Encouragement, literally "add oil"'},
+                {word: '小心', trans: 'siu2 sam1', eng: 'be careful', equiv: 'Warning to be cautious'},
+                {word: '慢慢食', trans: 'maan6 maan6 sik6', eng: 'eat slowly / enjoy your meal', equiv: 'Said before eating, wishing enjoyment'},
+                {word: '睇住啲', trans: 'tai2 zyu6 di1', eng: 'watch out / be careful', equiv: 'Warning about something'}
+            ],
+            questions: [
+                {word: '點解？', trans: 'dim2 gaai2?', eng: 'why?', equiv: 'Asking for reason'},
+                {word: '咩嚟㗎？', trans: 'me1 lai4 gaa3?', eng: 'what is it?', equiv: 'Asking what something is'},
+                {word: '邊個？', trans: 'bin1 go3?', eng: 'who?', equiv: 'Asking about people'},
+                {word: '邊度？', trans: 'bin1 dou6?', eng: 'where?', equiv: 'Asking about location'},
+                {word: '幾時？', trans: 'gei2 si4?', eng: 'when?', equiv: 'Asking about time'},
+                {word: '點樣？', trans: 'dim2 joeng2?', eng: 'how?', equiv: 'Asking about method'},
+                {word: '幾多？', trans: 'gei2 do1?', eng: 'how many? / how much?', equiv: 'Asking about quantity'},
+                {word: '邊個嘅？', trans: 'bin1 go3 ge3?', eng: 'whose?', equiv: 'Asking about possession'},
+                {word: '點呀？', trans: 'dim2 aa3?', eng: 'how is it? / how are things?', equiv: 'Asking about state or condition'},
+                {word: '做乜？', trans: 'zou6 mat1?', eng: 'what are you doing?', equiv: 'Asking about action'},
+                {word: '去邊？', trans: 'heoi3 bin1?', eng: 'where are you going?', equiv: 'Asking about destination'},
+                {word: '係唔係？', trans: 'hai6 m4 hai6?', eng: 'is it or not?', equiv: 'Yes/no question format'},
+                {word: '你識講英文嗎？', trans: 'nei5 sik1 gong2 jing1 man2 maa3?', eng: 'do you speak English?', equiv: 'Asking if someone speaks English'},
+                {word: '可唔可以問你？', trans: 'ho2 m4 ho2 ji5 man6 nei5?', eng: 'may I ask you?', equiv: 'Politely requesting to ask'},
+                {word: '幾耐？', trans: 'gei2 noi6?', eng: 'how long?', equiv: 'Asking about duration'}
+            ],
+            food: [
+                {word: '食物', trans: 'sik6 mat6', eng: 'food', equiv: 'Things we eat'},
+                {word: '早餐', trans: 'zou2 caan1', eng: 'breakfast', equiv: 'Morning meal'},
+                {word: '午餐', trans: 'ng5 caan1', eng: 'lunch', equiv: 'Midday meal'},
+                {word: '晚餐', trans: 'maan5 caan1', eng: 'dinner', equiv: 'Evening meal'},
+                {word: '咖啡', trans: 'gaa3 fe1', eng: 'coffee', equiv: 'Hot caffeinated drink'},
+                {word: '茶', trans: 'caa4', eng: 'tea', equiv: 'Hot drink made from leaves'},
+                {word: '奶茶', trans: 'naai5 caa4', eng: 'milk tea', equiv: 'Tea with milk, Hong Kong specialty'},
+                {word: '飲品', trans: 'jam2 ban2', eng: 'beverage / drink', equiv: 'Things we drink'},
+                {word: '肉', trans: 'juk6', eng: 'meat', equiv: 'Animal flesh as food'},
+                {word: '魚', trans: 'jyu2', eng: 'fish', equiv: 'Aquatic animal as food'},
+                {word: '雞', trans: 'gai1', eng: 'chicken', equiv: 'Poultry meat or the bird'},
+                {word: '菜', trans: 'coi3', eng: 'vegetables', equiv: 'Plant foods like greens'},
+                {word: '生果', trans: 'saang1 gwo2', eng: 'fruit', equiv: 'Sweet plant products'},
+                {word: '蘋果', trans: 'ping4 gwo2', eng: 'apple', equiv: 'Round red or green fruit'},
+                {word: '香蕉', trans: 'hoeng1 ziu1', eng: 'banana', equiv: 'Yellow curved fruit'},
+                {word: '薯仔', trans: 'syu4 zai2', eng: 'potato', equiv: 'Starchy vegetable'},
+                {word: '沙律', trans: 'saa1 leot2', eng: 'salad', equiv: 'Mixed vegetables dish'},
+                {word: '湯', trans: 'tong1', eng: 'soup', equiv: 'Hot liquid dish'},
+                {word: '粥', trans: 'zuk1', eng: 'congee', equiv: 'Rice porridge'},
+                {word: '點心', trans: 'dim2 sam1', eng: 'dim sum', equiv: 'Small dishes, Cantonese specialty'},
+                {word: '芝士', trans: 'zi1 si2', eng: 'cheese', equiv: 'Dairy product from milk'},
+                {word: '糖', trans: 'tong4', eng: 'sugar', equiv: 'Sweet white crystals'},
+                {word: '鹽', trans: 'jim4', eng: 'salt', equiv: 'White seasoning crystals'},
+                {word: '好味', trans: 'hou2 mei6', eng: 'delicious / tasty', equiv: 'Tasting very good'},
+                {word: '食飯', trans: 'sik6 faan6', eng: 'to eat / eating', equiv: 'The action of eating, literally "eat rice"'},
+                {word: '飲', trans: 'jam2', eng: 'to drink', equiv: 'The action of drinking'},
+                {word: '燒味', trans: 'siu1 mei6', eng: 'roasted meat', equiv: 'Cantonese roasted meats'},
+                {word: '炒飯', trans: 'caau2 faan6', eng: 'fried rice', equiv: 'Stir-fried rice dish'}
+            ],
+            travel: [
+                {word: '旅行', trans: 'leoi5 haang4', eng: 'travel / trip', equiv: 'Journey to another place'},
+                {word: '飛機', trans: 'fei1 gei1', eng: 'airplane', equiv: 'Flying vehicle'},
+                {word: '火車', trans: 'fo2 ce1', eng: 'train', equiv: 'Railway transport'},
+                {word: '巴士', trans: 'baa1 si2', eng: 'bus', equiv: 'Large road vehicle for passengers'},
+                {word: '車', trans: 'ce1', eng: 'car / vehicle', equiv: 'Personal vehicle'},
+                {word: '的士', trans: 'dik1 si2', eng: 'taxi', equiv: 'Hired car with driver'},
+                {word: '地鐵', trans: 'dei6 tit3', eng: 'subway / MTR', equiv: 'Underground train system'},
+                {word: '車站', trans: 'ce1 zaam6', eng: 'station', equiv: 'Transport terminal'},
+                {word: '機場', trans: 'gei1 coeng4', eng: 'airport', equiv: 'Place where planes take off'},
+                {word: '酒店', trans: 'zau2 dim3', eng: 'hotel', equiv: 'Place to stay temporarily'},
+                {word: '護照', trans: 'wu6 ziu3', eng: 'passport', equiv: 'Travel document'},
+                {word: '飛', trans: 'fei1', eng: 'ticket', equiv: 'Travel or entry pass'},
+                {word: '行李', trans: 'haang4 lei5', eng: 'luggage', equiv: 'Suitcases and bags'},
+                {word: '地圖', trans: 'dei6 tou4', eng: 'map', equiv: 'Visual guide to location'},
+                {word: '街', trans: 'gaai1', eng: 'street', equiv: 'Road in a city'},
+                {word: '城市', trans: 'sing4 si5', eng: 'city', equiv: 'Large populated area'},
+                {word: '國家', trans: 'gwok3 gaa1', eng: 'country', equiv: 'Nation or territory'},
+                {word: '博物館', trans: 'bok3 mat6 gun2', eng: 'museum', equiv: 'Place exhibiting artifacts'},
+                {word: '餐廳', trans: 'caan1 teng1', eng: 'restaurant', equiv: 'Place to eat meals'},
+                {word: '商店', trans: 'soeng1 dim3', eng: 'store / shop', equiv: 'Place to buy things'},
+                {word: '廁所喺邊？', trans: 'ci3 so2 hai2 bin1?', eng: 'where is the bathroom?', equiv: 'Important travel question'},
+                {word: '我唔識路', trans: 'ngo5 m4 sik1 lou6', eng: 'I don\'t know the way / I\'m lost', equiv: 'Asking for help with directions'},
+                {word: '搭', trans: 'daap3', eng: 'to take (transport)', equiv: 'To ride or board a vehicle'},
+                {word: '落車', trans: 'lok6 ce1', eng: 'to get off (vehicle)', equiv: 'To exit a vehicle'},
+                {word: '上車', trans: 'soeng5 ce1', eng: 'to get on (vehicle)', equiv: 'To board a vehicle'}
+            ],
+            family: [
+                {word: '家人', trans: 'gaa1 jan4', eng: 'family members', equiv: 'Your relatives'},
+                {word: '父母', trans: 'fu6 mou5', eng: 'parents', equiv: 'Mother and father'},
+                {word: '阿媽', trans: 'aa3 maa1', eng: 'mom', equiv: 'Informal for mother'},
+                {word: '阿爸', trans: 'aa3 baa1', eng: 'dad', equiv: 'Informal for father'},
+                {word: '哥哥', trans: 'go4 go1', eng: 'older brother', equiv: 'Male older sibling'},
+                {word: '姐姐', trans: 'ze4 ze2', eng: 'older sister', equiv: 'Female older sibling'},
+                {word: '弟弟', trans: 'dai6 dai2', eng: 'younger brother', equiv: 'Male younger sibling'},
+                {word: '妹妹', trans: 'mui6 mui2', eng: 'younger sister', equiv: 'Female younger sibling'},
+                {word: '祖父', trans: 'zou2 fu6', eng: 'grandfather (paternal)', equiv: 'Father\'s father'},
+                {word: '祖母', trans: 'zou2 mou5', eng: 'grandmother (paternal)', equiv: 'Father\'s mother'},
+                {word: '公公', trans: 'gung1 gung1', eng: 'grandfather', equiv: 'Informal for grandfather'},
+                {word: '婆婆', trans: 'po4 po2', eng: 'grandmother', equiv: 'Informal for grandmother'},
+                {word: '叔叔', trans: 'suk1 suk1', eng: 'uncle (father\'s younger brother)', equiv: 'Father\'s younger brother'},
+                {word: '姑媽', trans: 'gu1 maa1', eng: 'aunt (father\'s sister)', equiv: 'Father\'s sister'},
+                {word: '舅父', trans: 'kau5 fu6', eng: 'uncle (mother\'s brother)', equiv: 'Mother\'s brother'},
+                {word: '姨媽', trans: 'ji4 maa1', eng: 'aunt (mother\'s sister)', equiv: 'Mother\'s sister'},
+                {word: '表哥', trans: 'biu2 go1', eng: 'older male cousin', equiv: 'Mother\'s side male cousin, older'},
+                {word: '堂哥', trans: 'tong4 go1', eng: 'older male cousin', equiv: 'Father\'s side male cousin, older'},
+                {word: '老公', trans: 'lou5 gung1', eng: 'husband', equiv: 'Married male partner'},
+                {word: '老婆', trans: 'lou5 po4', eng: 'wife', equiv: 'Married female partner'},
+                {word: '仔女', trans: 'zai2 neoi5', eng: 'children', equiv: 'Sons and daughters'},
+                {word: '孫', trans: 'syun1', eng: 'grandchild', equiv: 'Child\'s child'},
+                {word: '親戚', trans: 'can1 cik1', eng: 'relatives', equiv: 'Extended family members'},
+                {word: '女婿', trans: 'neoi5 sai3', eng: 'son-in-law', equiv: 'Daughter\'s husband'},
+                {word: '新抱', trans: 'san1 pou5', eng: 'daughter-in-law', equiv: 'Son\'s wife'}
+            ]
+        };
+
+        let recognition;
+        let isListening = false;
+        let currentWordList = wordLists.basic;
+        let currentIndex = 0;
+        let correctCount = 0;
+        let totalCount = 0;
+        let streakCount = 0;
+        let inputMode = 'voice';
+
+        // Shuffle array
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Initialize
+        function init() {
+            currentWordList = shuffle(currentWordList);
+            showWord();
+            
+            // Setup keyboard input
+            const keyboardInput = document.getElementById('keyboard-input');
+            keyboardInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const typed = keyboardInput.value;
+                    document.getElementById('feedback').textContent = `You typed: "${typed}"`;
+                    checkWord(typed);
+                    keyboardInput.value = '';
+                }
+            });
+            
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                // Try different Cantonese language codes
+                recognition.lang = 'zh-HK'; // Hong Kong Cantonese
+                recognition.continuous = true;
+                recognition.interimResults = false;
+                
+                recognition.onresult = (event) => {
+                    const last = event.results.length - 1;
+                    const spoken = event.results[last][0].transcript.toLowerCase().trim();
+                    
+                    document.getElementById('feedback').textContent = `You said: "${spoken}"`;
+                    checkWord(spoken);
+                };
+                
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    if (event.error === 'no-speech') {
+                        return;
+                    }
+                    if (event.error === 'not-allowed' || event.error === 'network') {
+                        document.getElementById('feedback').textContent = '⚠️ Speech recognition not working. Try Keyboard mode instead!';
+                        document.getElementById('status').textContent = '⚠️ Switch to Keyboard mode or try Chrome/Firefox';
+                        document.getElementById('status').className = 'status waiting';
+                        if (isListening) {
+                            toggleRecognition();
+                        }
+                    }
+                };
+                
+                recognition.onend = () => {
+                    if (isListening) {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.error('Could not restart recognition:', e);
+                        }
+                    }
+                };
+            } else {
+                document.getElementById('feedback').textContent = '⚠️ Speech recognition not available. Use Keyboard mode!';
+                document.getElementById('input-mode').value = 'keyboard';
+                changeInputMode();
+            }
+        }
+
+        function showWord() {
+            const current = currentWordList[currentIndex];
+            document.getElementById('word').textContent = current.word;
+            document.getElementById('transcription').textContent = current.trans;
+            document.getElementById('translation').textContent = current.eng;
+            document.getElementById('english-equiv').textContent = current.equiv;
+            document.getElementById('card').className = 'card';
+        }
+
+        function checkWord(spoken) {
+            const current = currentWordList[currentIndex];
+            const target = current.word.toLowerCase().replace(/[.,!?]/g, '').trim();
+            const spokenClean = spoken.toLowerCase().replace(/[.,!?]/g, '').trim();
+            
+            // Check for match - be lenient
+            if (spokenClean === target || spokenClean.includes(target) || target.includes(spokenClean)) {
+                // Correct!
+                correctCount++;
+                streakCount++;
+                totalCount++;
+                
+                document.getElementById('card').className = 'card correct';
+                document.getElementById('feedback').textContent = '✓ Correct!';
+                
+                updateStats();
+                
+                // Auto-advance after short delay
+                setTimeout(() => {
+                    nextWord();
+                }, 800);
+            }
+        }
+
+        function nextWord() {
+            currentIndex++;
+            if (currentIndex >= currentWordList.length) {
+                currentIndex = 0;
+                currentWordList = shuffle(currentWordList);
+            }
+            
+            showWord();
+            document.getElementById('feedback').textContent = '';
+        }
+
+        function toggleRecognition() {
+            if (!recognition) {
+                alert('Speech recognition not initialized!');
+                return;
+            }
+            
+            isListening = !isListening;
+            const btn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            const card = document.getElementById('card');
+            
+            if (isListening) {
+                recognition.start();
+                btn.textContent = 'Stop Voice';
+                btn.style.background = '#dc2626';
+                status.textContent = '🎤 Listening... Say the word!';
+                status.className = 'status listening';
+                card.classList.add('listening');
+            } else {
+                recognition.stop();
+                btn.textContent = 'Start Voice';
+                btn.style.background = '#f5576c';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+                card.classList.remove('listening');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('total-count').textContent = totalCount;
+            document.getElementById('streak-count').textContent = streakCount;
+        }
+
+        function changeDifficulty() {
+            const difficulty = document.getElementById('difficulty').value;
+            currentWordList = shuffle([...wordLists[difficulty]]);
+            currentIndex = 0;
+            streakCount = 0;
+            showWord();
+            updateStats();
+        }
+
+        function changeInputMode() {
+            inputMode = document.getElementById('input-mode').value;
+            const keyboardInput = document.getElementById('keyboard-input');
+            const startBtn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            
+            if (inputMode === 'keyboard') {
+                if (isListening) {
+                    toggleRecognition();
+                }
+                
+                keyboardInput.classList.remove('hidden');
+                startBtn.style.display = 'none';
+                status.textContent = '⌨️ Type the characters and press Enter';
+                status.className = 'status listening';
+                keyboardInput.focus();
+            } else {
+                keyboardInput.classList.add('hidden');
+                startBtn.style.display = 'inline-block';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+            }
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>

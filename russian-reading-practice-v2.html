@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russian Reading Practice v2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            color: #667eea;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 50px 40px;
+            margin: 30px 0;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .card.listening {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .card.correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+            animation: correctPulse 0.5s ease;
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .word {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Times New Roman', serif;
+            margin-bottom: 15px;
+        }
+        
+        .transcription {
+            font-size: 1.2em;
+            color: #999;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .translation {
+            font-size: 1.4em;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .english-equiv {
+            font-size: 1em;
+            color: #888;
+            font-style: italic;
+            max-width: 500px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .start-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .skip-btn {
+            background: #e5e7eb;
+            color: #666;
+        }
+        
+        .skip-btn:hover {
+            background: #d1d5db;
+        }
+        
+        .reveal-btn {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .reveal-btn:hover {
+            background: #d97706;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+        
+        .status.listening {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status.waiting {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            font-size: 1em;
+            color: #666;
+            min-height: 25px;
+        }
+        
+        #keyboard-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            margin-top: 20px;
+        }
+        
+        .settings {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .settings label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            gap: 10px;
+        }
+        
+        select {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 2px solid #e5e7eb;
+            font-size: 1em;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .translation-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Russian Reading Practice v2</h1>
+        <div class="subtitle">Learn & Practice with English Translations</div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">Correct</div>
+                <div class="stat-value" id="correct-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Total</div>
+                <div class="stat-value" id="total-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Streak</div>
+                <div class="stat-value" id="streak-count">0</div>
+            </div>
+        </div>
+        
+        <div class="card" id="card">
+            <div>
+                <div class="word" id="word">Click Start</div>
+                <div class="transcription" id="transcription"></div>
+                
+                <div class="translation-section" id="translation-section">
+                    <div class="translation" id="translation"></div>
+                    <div class="english-equiv" id="english-equiv"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status waiting" id="status">
+            Click Start to begin practice
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <input type="text" id="keyboard-input" placeholder="Type the word and press Enter" class="hidden">
+        
+        <div class="controls">
+            <button class="start-btn" id="start-btn" onclick="toggleRecognition()">Start Voice</button>
+            <button class="skip-btn" onclick="nextWord()">Skip</button>
+        </div>
+        
+        <div class="settings">
+            <label>
+                Input Mode:
+                <select id="input-mode" onchange="changeInputMode()">
+                    <option value="voice">Voice Recognition</option>
+                    <option value="keyboard">Keyboard</option>
+                </select>
+            </label>
+            <label>
+                Difficulty:
+                <select id="difficulty" onchange="changeDifficulty()">
+                    <option value="basic">Basic Words</option>
+                    <option value="common">Common Words</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="phrases">Common Phrases</option>
+                    <option value="questions">Questions</option>
+                    <option value="food">Food & Dining</option>
+                    <option value="travel">Travel</option>
+                    <option value="business">Business</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        // Expanded word lists with translations
+        const wordLists = {
+            basic: [
+                {word: 'здравствуйте', trans: 'zdravstvuyte', eng: 'hello (formal)', equiv: 'Used when greeting someone formally or someone you don\'t know well'},
+                {word: 'привет', trans: 'privet', eng: 'hi / hello', equiv: 'Casual greeting for friends and family'},
+                {word: 'спасибо', trans: 'spasibo', eng: 'thank you', equiv: 'Standard way to express gratitude'},
+                {word: 'пожалуйста', trans: 'pozhaluysta', eng: 'please / you\'re welcome', equiv: 'Used both to say "please" and "you\'re welcome"'},
+                {word: 'да', trans: 'da', eng: 'yes', equiv: 'Affirmative response'},
+                {word: 'нет', trans: 'net', eng: 'no', equiv: 'Negative response'},
+                {word: 'извините', trans: 'izvinite', eng: 'excuse me / sorry', equiv: 'Formal apology or to get someone\'s attention'},
+                {word: 'простите', trans: 'prostite', eng: 'pardon / forgive me', equiv: 'More formal apology'},
+                {word: 'хорошо', trans: 'horosho', eng: 'good / okay / fine', equiv: 'General positive response'},
+                {word: 'плохо', trans: 'ploho', eng: 'bad / poorly', equiv: 'Negative state or quality'},
+                {word: 'очень', trans: 'ochen', eng: 'very', equiv: 'Intensifier, like "very good" = "очень хорошо"'},
+                {word: 'вода', trans: 'voda', eng: 'water', equiv: 'The liquid we drink'},
+                {word: 'хлеб', trans: 'hleb', eng: 'bread', equiv: 'Baked staple food'},
+                {word: 'молоко', trans: 'moloko', eng: 'milk', equiv: 'Dairy drink'},
+                {word: 'дом', trans: 'dom', eng: 'house / home', equiv: 'A building where people live'},
+                {word: 'семья', trans: 'semya', eng: 'family', equiv: 'Your relatives and household'},
+                {word: 'работа', trans: 'rabota', eng: 'work / job', equiv: 'Employment or task'},
+                {word: 'время', trans: 'vremya', eng: 'time', equiv: 'The passage of moments, or o\'clock'},
+                {word: 'день', trans: 'den', eng: 'day', equiv: 'A 24-hour period or daytime'},
+                {word: 'ночь', trans: 'noch', eng: 'night', equiv: 'The dark hours after sunset'},
+                {word: 'друг', trans: 'drug', eng: 'friend', equiv: 'A close companion'},
+                {word: 'любовь', trans: 'lyubov', eng: 'love', equiv: 'Deep affection and care'},
+                {word: 'человек', trans: 'chelovek', eng: 'person / human', equiv: 'An individual, a human being'},
+                {word: 'женщина', trans: 'zhenshchina', eng: 'woman', equiv: 'Adult female person'},
+                {word: 'мужчина', trans: 'muzhchina', eng: 'man', equiv: 'Adult male person'},
+                {word: 'ребёнок', trans: 'rebyonok', eng: 'child', equiv: 'A young person'},
+                {word: 'мама', trans: 'mama', eng: 'mom / mother', equiv: 'Your female parent'},
+                {word: 'папа', trans: 'papa', eng: 'dad / father', equiv: 'Your male parent'},
+                {word: 'сын', trans: 'syn', eng: 'son', equiv: 'Male child'},
+                {word: 'дочь', trans: 'doch', eng: 'daughter', equiv: 'Female child'}
+            ],
+            common: [
+                {word: 'сегодня', trans: 'segodnya', eng: 'today', equiv: 'This current day'},
+                {word: 'завтра', trans: 'zavtra', eng: 'tomorrow', equiv: 'The day after today'},
+                {word: 'вчера', trans: 'vchera', eng: 'yesterday', equiv: 'The day before today'},
+                {word: 'сейчас', trans: 'seychas', eng: 'now / right now', equiv: 'At this moment'},
+                {word: 'потом', trans: 'potom', eng: 'later / then', equiv: 'At a future time'},
+                {word: 'всегда', trans: 'vsegda', eng: 'always', equiv: 'At all times, every time'},
+                {word: 'никогда', trans: 'nikogda', eng: 'never', equiv: 'Not at any time'},
+                {word: 'иногда', trans: 'inogda', eng: 'sometimes', equiv: 'Occasionally, not always'},
+                {word: 'часто', trans: 'chasto', eng: 'often', equiv: 'Many times, frequently'},
+                {word: 'редко', trans: 'redko', eng: 'rarely / seldom', equiv: 'Not often'},
+                {word: 'может быть', trans: 'mozhet byt', eng: 'maybe / perhaps', equiv: 'Expressing possibility or uncertainty'},
+                {word: 'конечно', trans: 'konechno', eng: 'of course / certainly', equiv: 'Expressing strong agreement'},
+                {word: 'наверное', trans: 'navernoe', eng: 'probably', equiv: 'Likely but not certain'},
+                {word: 'точно', trans: 'tochno', eng: 'exactly / precisely', equiv: 'With certainty or accuracy'},
+                {word: 'понимаю', trans: 'ponimayu', eng: 'I understand', equiv: 'I comprehend what you\'re saying'},
+                {word: 'не понимаю', trans: 'ne ponimayu', eng: 'I don\'t understand', equiv: 'I don\'t comprehend'},
+                {word: 'говорить', trans: 'govorit', eng: 'to speak / to talk', equiv: 'The action of speaking'},
+                {word: 'слушать', trans: 'slushat', eng: 'to listen', equiv: 'To pay attention with your ears'},
+                {word: 'читать', trans: 'chitat', eng: 'to read', equiv: 'To look at and understand written text'},
+                {word: 'писать', trans: 'pisat', eng: 'to write', equiv: 'To make letters and words'},
+                {word: 'знать', trans: 'znat', eng: 'to know', equiv: 'To have knowledge or information'},
+                {word: 'думать', trans: 'dumat', eng: 'to think', equiv: 'To use your mind'},
+                {word: 'хотеть', trans: 'hotet', eng: 'to want', equiv: 'To desire something'},
+                {word: 'любить', trans: 'lyubit', eng: 'to love', equiv: 'To have strong affection for'},
+                {word: 'нужно', trans: 'nuzhno', eng: 'necessary / need to', equiv: 'Something is required'},
+                {word: 'можно', trans: 'mozhno', eng: 'possible / may I', equiv: 'Permission or possibility'},
+                {word: 'нельзя', trans: 'nelzya', eng: 'not allowed / impossible', equiv: 'Something is forbidden or cannot be done'},
+                {word: 'должен', trans: 'dolzhen', eng: 'must / should', equiv: 'Obligation or duty'},
+                {word: 'здесь', trans: 'zdes', eng: 'here', equiv: 'In this place'},
+                {word: 'там', trans: 'tam', eng: 'there', equiv: 'In that place'}
+            ],
+            intermediate: [
+                {word: 'здоровье', trans: 'zdorovye', eng: 'health', equiv: 'Physical and mental well-being'},
+                {word: 'счастье', trans: 'schastye', eng: 'happiness', equiv: 'State of joy and contentment'},
+                {word: 'проблема', trans: 'problema', eng: 'problem', equiv: 'A difficulty or issue'},
+                {word: 'решение', trans: 'reshenie', eng: 'solution / decision', equiv: 'An answer to a problem'},
+                {word: 'вопрос', trans: 'vopros', eng: 'question', equiv: 'Something you ask'},
+                {word: 'ответ', trans: 'otvet', eng: 'answer', equiv: 'Response to a question'},
+                {word: 'история', trans: 'istoriya', eng: 'history / story', equiv: 'Past events or a narrative'},
+                {word: 'будущее', trans: 'budushchee', eng: 'future', equiv: 'Time that hasn\'t happened yet'},
+                {word: 'настоящее', trans: 'nastoyashchee', eng: 'present', equiv: 'Current time or something genuine'},
+                {word: 'прошлое', trans: 'proshloe', eng: 'past', equiv: 'Time that already happened'},
+                {word: 'интересно', trans: 'interesno', eng: 'interesting', equiv: 'Something that catches your attention'},
+                {word: 'важно', trans: 'vazhno', eng: 'important', equiv: 'Something that matters'},
+                {word: 'трудно', trans: 'trudno', eng: 'difficult / hard', equiv: 'Not easy to do'},
+                {word: 'легко', trans: 'legko', eng: 'easy', equiv: 'Simple to do'},
+                {word: 'быстро', trans: 'bystro', eng: 'quickly / fast', equiv: 'At high speed'},
+                {word: 'медленно', trans: 'medlenno', eng: 'slowly', equiv: 'At low speed'},
+                {word: 'правильно', trans: 'pravilno', eng: 'correct / right', equiv: 'Without mistakes'},
+                {word: 'неправильно', trans: 'nepravilno', eng: 'incorrect / wrong', equiv: 'With mistakes'},
+                {word: 'красиво', trans: 'krasivo', eng: 'beautiful / beautifully', equiv: 'Pleasing to look at'},
+                {word: 'замечательно', trans: 'zamechatelno', eng: 'wonderful / great', equiv: 'Exceptionally good'},
+                {word: 'опасно', trans: 'opasno', eng: 'dangerous', equiv: 'Likely to cause harm'},
+                {word: 'безопасно', trans: 'bezopasno', eng: 'safe', equiv: 'Free from danger'},
+                {word: 'возможно', trans: 'vozmozhno', eng: 'possible', equiv: 'Can be done'},
+                {word: 'невозможно', trans: 'nevozmozchno', eng: 'impossible', equiv: 'Cannot be done'},
+                {word: 'понятно', trans: 'ponyatno', eng: 'clear / understood', equiv: 'Easy to understand'},
+                {word: 'непонятно', trans: 'neponyatno', eng: 'unclear / confusing', equiv: 'Hard to understand'},
+                {word: 'надежда', trans: 'nadezhda', eng: 'hope', equiv: 'Expectation for something good'},
+                {word: 'мечта', trans: 'mechta', eng: 'dream / aspiration', equiv: 'A cherished desire or ambition'},
+                {word: 'цель', trans: 'tsel', eng: 'goal / purpose', equiv: 'What you aim to achieve'},
+                {word: 'успех', trans: 'uspekh', eng: 'success', equiv: 'Achievement of goals'}
+            ],
+            advanced: [
+                {word: 'достижение', trans: 'dostizhenie', eng: 'achievement', equiv: 'Something accomplished successfully'},
+                {word: 'образование', trans: 'obrazovanie', eng: 'education', equiv: 'Learning and knowledge acquired'},
+                {word: 'развитие', trans: 'razvitie', eng: 'development', equiv: 'Growth or progress'},
+                {word: 'общество', trans: 'obshchestvo', eng: 'society', equiv: 'Community of people living together'},
+                {word: 'культура', trans: 'kultura', eng: 'culture', equiv: 'Customs and arts of a civilization'},
+                {word: 'традиция', trans: 'traditsiya', eng: 'tradition', equiv: 'Custom passed down through generations'},
+                {word: 'современный', trans: 'sovremennyy', eng: 'modern / contemporary', equiv: 'Of the present time'},
+                {word: 'древний', trans: 'drevniy', eng: 'ancient', equiv: 'Very old, from long ago'},
+                {word: 'различие', trans: 'razlichie', eng: 'difference', equiv: 'What makes things not the same'},
+                {word: 'сходство', trans: 'skhodstvo', eng: 'similarity', equiv: 'What makes things alike'},
+                {word: 'исследование', trans: 'issledovanie', eng: 'research', equiv: 'Detailed study of a subject'},
+                {word: 'открытие', trans: 'otkrytie', eng: 'discovery', equiv: 'Finding something new'},
+                {word: 'изобретение', trans: 'izobretenie', eng: 'invention', equiv: 'Creating something new'},
+                {word: 'технология', trans: 'tekhnologiya', eng: 'technology', equiv: 'Application of scientific knowledge'},
+                {word: 'промышленность', trans: 'promyshlennost', eng: 'industry', equiv: 'Manufacturing and business sector'},
+                {word: 'экономика', trans: 'ekonomika', eng: 'economy', equiv: 'System of money and trade'},
+                {word: 'политика', trans: 'politika', eng: 'politics', equiv: 'Government and public affairs'},
+                {word: 'правительство', trans: 'pravitelstvo', eng: 'government', equiv: 'The ruling authority'},
+                {word: 'независимость', trans: 'nezavisimost', eng: 'independence', equiv: 'Freedom from control'},
+                {word: 'ответственность', trans: 'otvetstvennost', eng: 'responsibility', equiv: 'Duty to deal with something'}
+            ],
+            phrases: [
+                {word: 'Как дела?', trans: 'Kak dela?', eng: 'How are you?', equiv: 'Common way to ask about someone\'s well-being'},
+                {word: 'Всё хорошо', trans: 'Vsyo horosho', eng: 'Everything is good', equiv: 'Standard positive response to "How are you?"'},
+                {word: 'До свидания', trans: 'Do svidaniya', eng: 'Goodbye', equiv: 'Formal farewell, literally "until we meet again"'},
+                {word: 'Доброе утро', trans: 'Dobroye utro', eng: 'Good morning', equiv: 'Greeting used in the morning'},
+                {word: 'Добрый день', trans: 'Dobryy den', eng: 'Good afternoon', equiv: 'Greeting used during the day'},
+                {word: 'Добрый вечер', trans: 'Dobryy vecher', eng: 'Good evening', equiv: 'Greeting used in the evening'},
+                {word: 'Спокойной ночи', trans: 'Spokoynoy nochi', eng: 'Good night', equiv: 'Said when going to bed or leaving at night'},
+                {word: 'Меня зовут', trans: 'Menya zovut', eng: 'My name is', equiv: 'Used to introduce yourself'},
+                {word: 'Очень приятно', trans: 'Ochen priyatno', eng: 'Nice to meet you', equiv: 'Polite response when meeting someone'},
+                {word: 'Как вас зовут?', trans: 'Kak vas zovut?', eng: 'What is your name?', equiv: 'Formal way to ask someone\'s name'},
+                {word: 'Я не знаю', trans: 'Ya ne znayu', eng: 'I don\'t know', equiv: 'Expressing lack of knowledge'},
+                {word: 'Не за что', trans: 'Ne za chto', eng: 'You\'re welcome', equiv: 'Response to "thank you", literally "not for what"'},
+                {word: 'С удовольствием', trans: 'S udovolstviem', eng: 'With pleasure', equiv: 'Agreeing happily to do something'},
+                {word: 'Ничего страшного', trans: 'Nichego strashnogo', eng: 'No problem / It\'s okay', equiv: 'Dismissing an apology or concern'},
+                {word: 'Всего хорошего', trans: 'Vsego horoshego', eng: 'All the best', equiv: 'Friendly farewell wishing well'},
+                {word: 'Помогите мне', trans: 'Pomogite mne', eng: 'Help me', equiv: 'Requesting assistance'},
+                {word: 'Я не понимаю', trans: 'Ya ne ponimayu', eng: 'I don\'t understand', equiv: 'Expressing confusion'},
+                {word: 'Повторите, пожалуйста', trans: 'Povtorite, pozhaluysta', eng: 'Please repeat', equiv: 'Asking someone to say something again'},
+                {word: 'Где находится', trans: 'Gde nakhoditsya', eng: 'Where is located', equiv: 'Asking for location'},
+                {word: 'Сколько стоит', trans: 'Skolko stoit', eng: 'How much does it cost', equiv: 'Asking the price'},
+                {word: 'Который час?', trans: 'Kotoryy chas?', eng: 'What time is it?', equiv: 'Asking for the current time'},
+                {word: 'Я люблю тебя', trans: 'Ya lyublyu tebya', eng: 'I love you', equiv: 'Expression of deep affection'},
+                {word: 'Мне нравится', trans: 'Mne nravitsya', eng: 'I like it', equiv: 'Expressing enjoyment or preference'},
+                {word: 'Что случилось?', trans: 'Chto sluchilos?', eng: 'What happened?', equiv: 'Asking about an event or problem'},
+                {word: 'До встречи', trans: 'Do vstrechi', eng: 'See you later', equiv: 'Casual farewell, literally "until meeting"'}
+            ],
+            questions: [
+                {word: 'Как?', trans: 'Kak?', eng: 'How?', equiv: 'Asking about manner or method'},
+                {word: 'Что?', trans: 'Chto?', eng: 'What?', equiv: 'Asking about things or information'},
+                {word: 'Где?', trans: 'Gde?', eng: 'Where?', equiv: 'Asking about location'},
+                {word: 'Когда?', trans: 'Kogda?', eng: 'When?', equiv: 'Asking about time'},
+                {word: 'Почему?', trans: 'Pochemu?', eng: 'Why?', equiv: 'Asking for reason'},
+                {word: 'Кто?', trans: 'Kto?', eng: 'Who?', equiv: 'Asking about people'},
+                {word: 'Сколько?', trans: 'Skolko?', eng: 'How much / How many?', equiv: 'Asking about quantity'},
+                {word: 'Который?', trans: 'Kotoryy?', eng: 'Which?', equiv: 'Asking to identify from options'},
+                {word: 'Чей?', trans: 'Chey?', eng: 'Whose?', equiv: 'Asking about possession'},
+                {word: 'Откуда?', trans: 'Otkuda?', eng: 'Where from?', equiv: 'Asking about origin'},
+                {word: 'Куда?', trans: 'Kuda?', eng: 'Where to?', equiv: 'Asking about destination'},
+                {word: 'Зачем?', trans: 'Zachem?', eng: 'What for?', equiv: 'Asking about purpose'},
+                {word: 'Как долго?', trans: 'Kak dolgo?', eng: 'How long?', equiv: 'Asking about duration'},
+                {word: 'Вы говорите по-английски?', trans: 'Vy govorite po-angliyski?', eng: 'Do you speak English?', equiv: 'Asking if someone speaks English'},
+                {word: 'Можно вас спросить?', trans: 'Mozhno vas sprosit?', eng: 'May I ask you?', equiv: 'Politely requesting to ask a question'}
+            ],
+            food: [
+                {word: 'еда', trans: 'eda', eng: 'food', equiv: 'Things we eat'},
+                {word: 'завтрак', trans: 'zavtrak', eng: 'breakfast', equiv: 'Morning meal'},
+                {word: 'обед', trans: 'obed', eng: 'lunch', equiv: 'Midday meal'},
+                {word: 'ужин', trans: 'uzhin', eng: 'dinner', equiv: 'Evening meal'},
+                {word: 'кофе', trans: 'kofe', eng: 'coffee', equiv: 'Hot caffeinated drink'},
+                {word: 'чай', trans: 'chay', eng: 'tea', equiv: 'Hot drink made from leaves'},
+                {word: 'сок', trans: 'sok', eng: 'juice', equiv: 'Liquid from fruits'},
+                {word: 'мясо', trans: 'myaso', eng: 'meat', equiv: 'Animal flesh as food'},
+                {word: 'рыба', trans: 'ryba', eng: 'fish', equiv: 'Aquatic animal as food'},
+                {word: 'курица', trans: 'kuritsa', eng: 'chicken', equiv: 'Poultry meat or the bird'},
+                {word: 'овощи', trans: 'ovoshchi', eng: 'vegetables', equiv: 'Plant foods like carrots, tomatoes'},
+                {word: 'фрукты', trans: 'frukty', eng: 'fruits', equiv: 'Sweet plant products like apples'},
+                {word: 'яблоко', trans: 'yabloko', eng: 'apple', equiv: 'Round red or green fruit'},
+                {word: 'банан', trans: 'banan', eng: 'banana', equiv: 'Yellow curved fruit'},
+                {word: 'картофель', trans: 'kartofel', eng: 'potato', equiv: 'Starchy vegetable'},
+                {word: 'салат', trans: 'salat', eng: 'salad', equiv: 'Mixed vegetables dish'},
+                {word: 'суп', trans: 'sup', eng: 'soup', equiv: 'Hot liquid dish with ingredients'},
+                {word: 'борщ', trans: 'borshch', eng: 'borscht', equiv: 'Traditional beet soup'},
+                {word: 'сыр', trans: 'syr', eng: 'cheese', equiv: 'Dairy product from milk'},
+                {word: 'масло', trans: 'maslo', eng: 'butter / oil', equiv: 'Fat used in cooking'},
+                {word: 'сахар', trans: 'sakhar', eng: 'sugar', equiv: 'Sweet white crystals'},
+                {word: 'соль', trans: 'sol', eng: 'salt', equiv: 'White seasoning crystals'},
+                {word: 'вкусно', trans: 'vkusno', eng: 'delicious / tasty', equiv: 'Tasting very good'},
+                {word: 'Приятного аппетита', trans: 'Priyatnogo appetita', eng: 'Enjoy your meal', equiv: 'Said before eating, like "bon appétit"'}
+            ],
+            travel: [
+                {word: 'путешествие', trans: 'puteshestvie', eng: 'travel / journey', equiv: 'Trip to another place'},
+                {word: 'самолёт', trans: 'samolyot', eng: 'airplane', equiv: 'Flying vehicle'},
+                {word: 'поезд', trans: 'poezd', eng: 'train', equiv: 'Railway transport'},
+                {word: 'автобус', trans: 'avtobus', eng: 'bus', equiv: 'Large road vehicle for passengers'},
+                {word: 'машина', trans: 'mashina', eng: 'car', equiv: 'Personal vehicle'},
+                {word: 'такси', trans: 'taksi', eng: 'taxi', equiv: 'Hired car with driver'},
+                {word: 'метро', trans: 'metro', eng: 'subway / metro', equiv: 'Underground train system'},
+                {word: 'вокзал', trans: 'vokzal', eng: 'station', equiv: 'Train or bus terminal'},
+                {word: 'аэропорт', trans: 'aeroport', eng: 'airport', equiv: 'Place where planes take off'},
+                {word: 'гостиница', trans: 'gostinitsa', eng: 'hotel', equiv: 'Place to stay temporarily'},
+                {word: 'паспорт', trans: 'pasport', eng: 'passport', equiv: 'Travel document'},
+                {word: 'билет', trans: 'bilet', eng: 'ticket', equiv: 'Travel or entry pass'},
+                {word: 'багаж', trans: 'bagazh', eng: 'luggage', equiv: 'Suitcases and bags'},
+                {word: 'карта', trans: 'karta', eng: 'map', equiv: 'Visual guide to location'},
+                {word: 'улица', trans: 'ulitsa', eng: 'street', equiv: 'Road in a city'},
+                {word: 'город', trans: 'gorod', eng: 'city', equiv: 'Large populated area'},
+                {word: 'страна', trans: 'strana', eng: 'country', equiv: 'Nation or territory'},
+                {word: 'музей', trans: 'muzey', eng: 'museum', equiv: 'Place exhibiting artifacts'},
+                {word: 'ресторан', trans: 'restoran', eng: 'restaurant', equiv: 'Place to eat meals'},
+                {word: 'магазин', trans: 'magazin', eng: 'store / shop', equiv: 'Place to buy things'},
+                {word: 'Где туалет?', trans: 'Gde tualet?', eng: 'Where is the bathroom?', equiv: 'Important travel question'},
+                {word: 'Я заблудился', trans: 'Ya zabludilsya', eng: 'I am lost (male)', equiv: 'Asking for help with directions'},
+                {word: 'Помогите пожалуйста', trans: 'Pomogite pozhaluysta', eng: 'Help please', equiv: 'Requesting assistance'}
+            ],
+            business: [
+                {word: 'работа', trans: 'rabota', eng: 'work / job', equiv: 'Employment or task'},
+                {word: 'компания', trans: 'kompaniya', eng: 'company', equiv: 'Business organization'},
+                {word: 'офис', trans: 'ofis', eng: 'office', equiv: 'Workplace building'},
+                {word: 'встреча', trans: 'vstrecha', eng: 'meeting', equiv: 'Gathering for discussion'},
+                {word: 'проект', trans: 'proekt', eng: 'project', equiv: 'Planned work undertaking'},
+                {word: 'деньги', trans: 'dengi', eng: 'money', equiv: 'Currency for transactions'},
+                {word: 'бизнес', trans: 'biznes', eng: 'business', equiv: 'Commercial activity'},
+                {word: 'договор', trans: 'dogovor', eng: 'contract / agreement', equiv: 'Legal binding document'},
+                {word: 'сделка', trans: 'sdelka', eng: 'deal / transaction', equiv: 'Business agreement'},
+                {word: 'клиент', trans: 'klient', eng: 'client / customer', equiv: 'Person buying services'},
+                {word: 'партнёр', trans: 'partnyor', eng: 'partner', equiv: 'Business associate'},
+                {word: 'директор', trans: 'direktor', eng: 'director', equiv: 'Company leader'},
+                {word: 'менеджер', trans: 'menedzher', eng: 'manager', equiv: 'Person managing operations'},
+                {word: 'сотрудник', trans: 'sotrudnik', eng: 'employee / colleague', equiv: 'Co-worker'},
+                {word: 'зарплата', trans: 'zarplata', eng: 'salary', equiv: 'Payment for work'},
+                {word: 'документ', trans: 'dokument', eng: 'document', equiv: 'Official paper'},
+                {word: 'отчёт', trans: 'otchyot', eng: 'report', equiv: 'Written account of work'},
+                {word: 'презентация', trans: 'prezentatsiya', eng: 'presentation', equiv: 'Formal showing of information'},
+                {word: 'срочно', trans: 'srochno', eng: 'urgent / urgently', equiv: 'Needing immediate attention'},
+                {word: 'эффективно', trans: 'effektivno', eng: 'effectively / efficiently', equiv: 'Producing desired results'}
+            ]
+        };
+
+        let recognition;
+        let isListening = false;
+        let currentWordList = wordLists.basic;
+        let currentIndex = 0;
+        let correctCount = 0;
+        let totalCount = 0;
+        let streakCount = 0;
+        let inputMode = 'voice';
+
+        // Shuffle array
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Initialize
+        function init() {
+            currentWordList = shuffle(currentWordList);
+            showWord();
+            
+            // Setup keyboard input
+            const keyboardInput = document.getElementById('keyboard-input');
+            keyboardInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const typed = keyboardInput.value;
+                    document.getElementById('feedback').textContent = `You typed: "${typed}"`;
+                    checkWord(typed);
+                    keyboardInput.value = '';
+                }
+            });
+            
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'ru-RU';
+                recognition.continuous = true;
+                recognition.interimResults = false;
+                
+                recognition.onresult = (event) => {
+                    const last = event.results.length - 1;
+                    const spoken = event.results[last][0].transcript.toLowerCase().trim();
+                    
+                    document.getElementById('feedback').textContent = `You said: "${spoken}"`;
+                    checkWord(spoken);
+                };
+                
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    if (event.error === 'no-speech') {
+                        return;
+                    }
+                    if (event.error === 'not-allowed' || event.error === 'network') {
+                        document.getElementById('feedback').textContent = '⚠️ Speech recognition not working. Try Keyboard mode instead!';
+                        document.getElementById('status').textContent = '⚠️ Switch to Keyboard mode or try Chrome/Firefox';
+                        document.getElementById('status').className = 'status waiting';
+                        if (isListening) {
+                            toggleRecognition();
+                        }
+                    }
+                };
+                
+                recognition.onend = () => {
+                    if (isListening) {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.error('Could not restart recognition:', e);
+                        }
+                    }
+                };
+            } else {
+                document.getElementById('feedback').textContent = '⚠️ Speech recognition not available. Use Keyboard mode!';
+                document.getElementById('input-mode').value = 'keyboard';
+                changeInputMode();
+            }
+        }
+
+        function showWord() {
+            const current = currentWordList[currentIndex];
+            document.getElementById('word').textContent = current.word;
+            document.getElementById('transcription').textContent = current.trans;
+            document.getElementById('translation').textContent = current.eng;
+            document.getElementById('english-equiv').textContent = current.equiv;
+            document.getElementById('card').className = 'card';
+        }
+
+        function checkWord(spoken) {
+            const current = currentWordList[currentIndex];
+            const target = current.word.toLowerCase().replace(/[.,!?]/g, '').trim();
+            const spokenClean = spoken.toLowerCase().replace(/[.,!?]/g, '').trim();
+            
+            // Check for match - be lenient with matching
+            if (spokenClean === target || spokenClean.includes(target) || target.includes(spokenClean)) {
+                // Correct!
+                correctCount++;
+                streakCount++;
+                totalCount++;
+                
+                document.getElementById('card').className = 'card correct';
+                document.getElementById('feedback').textContent = '✓ Correct!';
+                
+                updateStats();
+                
+                // Auto-advance after short delay
+                setTimeout(() => {
+                    nextWord();
+                }, 800);
+            }
+        }
+
+        function nextWord() {
+            currentIndex++;
+            if (currentIndex >= currentWordList.length) {
+                currentIndex = 0;
+                currentWordList = shuffle(currentWordList);
+            }
+            
+            showWord();
+            document.getElementById('feedback').textContent = '';
+        }
+
+        function toggleRecognition() {
+            if (!recognition) {
+                alert('Speech recognition not initialized!');
+                return;
+            }
+            
+            isListening = !isListening;
+            const btn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            const card = document.getElementById('card');
+            
+            if (isListening) {
+                recognition.start();
+                btn.textContent = 'Stop Voice';
+                btn.style.background = '#ef4444';
+                status.textContent = '🎤 Listening... Say the word!';
+                status.className = 'status listening';
+                card.classList.add('listening');
+            } else {
+                recognition.stop();
+                btn.textContent = 'Start Voice';
+                btn.style.background = '#667eea';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+                card.classList.remove('listening');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('total-count').textContent = totalCount;
+            document.getElementById('streak-count').textContent = streakCount;
+        }
+
+        function changeDifficulty() {
+            const difficulty = document.getElementById('difficulty').value;
+            currentWordList = shuffle([...wordLists[difficulty]]);
+            currentIndex = 0;
+            streakCount = 0;
+            showWord();
+            updateStats();
+        }
+
+        function changeInputMode() {
+            inputMode = document.getElementById('input-mode').value;
+            const keyboardInput = document.getElementById('keyboard-input');
+            const startBtn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            
+            if (inputMode === 'keyboard') {
+                if (isListening) {
+                    toggleRecognition();
+                }
+                
+                keyboardInput.classList.remove('hidden');
+                startBtn.style.display = 'none';
+                status.textContent = '⌨️ Type the word and press Enter';
+                status.className = 'status listening';
+                keyboardInput.focus();
+            } else {
+                keyboardInput.classList.add('hidden');
+                startBtn.style.display = 'inline-block';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+            }
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
