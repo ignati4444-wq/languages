@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>French Reading Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #764ba2;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 50px 40px;
+            margin: 30px 0;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .card.listening {
+            border-color: #764ba2;
+            background: #f5f3ff;
+        }
+
+        .card.correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+            animation: correctPulse 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .word {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Georgia', serif;
+            margin-bottom: 15px;
+        }
+
+        .transcription {
+            font-size: 1.2em;
+            color: #999;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .translation {
+            font-size: 1.4em;
+            color: #764ba2;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .english-equiv {
+            font-size: 1em;
+            color: #888;
+            font-style: italic;
+            max-width: 500px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .start-btn {
+            background: #764ba2;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #5a3678;
+            transform: translateY(-2px);
+        }
+
+        .skip-btn {
+            background: #e5e7eb;
+            color: #666;
+        }
+
+        .skip-btn:hover {
+            background: #d1d5db;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+
+        .status.listening {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status.waiting {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-size: 1em;
+            color: #666;
+            min-height: 25px;
+        }
+
+        #keyboard-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            margin-top: 20px;
+        }
+
+        .settings {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .settings label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            gap: 10px;
+        }
+
+        select {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 2px solid #e5e7eb;
+            font-size: 1em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .translation-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 French Reading Practice</h1>
+        <div class="subtitle">Learn & Practice with English Translations</div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">Correct</div>
+                <div class="stat-value" id="correct-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Total</div>
+                <div class="stat-value" id="total-count">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Streak</div>
+                <div class="stat-value" id="streak-count">0</div>
+            </div>
+        </div>
+
+        <div class="card" id="card">
+            <div>
+                <div class="word" id="word">Click Start</div>
+                <div class="transcription" id="transcription"></div>
+
+                <div class="translation-section" id="translation-section">
+                    <div class="translation" id="translation"></div>
+                    <div class="english-equiv" id="english-equiv"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status waiting" id="status">
+            Click Start to begin practice
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <input type="text" id="keyboard-input" placeholder="Type the word and press Enter" class="hidden">
+
+        <div class="controls">
+            <button class="start-btn" id="start-btn" onclick="toggleRecognition()">Start Voice</button>
+            <button class="skip-btn" onclick="nextWord()">Skip</button>
+        </div>
+
+        <div class="settings">
+            <label>
+                Input Mode:
+                <select id="input-mode" onchange="changeInputMode()">
+                    <option value="voice">Voice Recognition</option>
+                    <option value="keyboard">Keyboard</option>
+                </select>
+            </label>
+            <label>
+                Difficulty:
+                <select id="difficulty" onchange="changeDifficulty()">
+                    <option value="basic">Basic Words</option>
+                    <option value="common">Common Words</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="phrases">Common Phrases</option>
+                    <option value="questions">Questions</option>
+                    <option value="food">Food & Dining</option>
+                    <option value="travel">Travel</option>
+                    <option value="business">Business</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        // Expanded word lists with translations
+        const wordLists = {
+            basic: [
+                {word: 'bonjour', trans: 'bohn-ZHOOR', eng: 'hello / good day', equiv: 'Standard greeting for daytime'},
+                {word: 'au revoir', trans: 'oh ruh-VWAH', eng: 'goodbye', equiv: 'Farewell when leaving'},
+                {word: 'merci', trans: 'mehr-SEE', eng: 'thank you', equiv: 'Expression of gratitude'},
+                {word: 's\'il vous plaît', trans: 'seel voo PLEH', eng: 'please (formal)', equiv: 'Polite way to make a request'},
+                {word: 'de rien', trans: 'duh RYAN', eng: 'you\'re welcome', equiv: 'Response to "thank you", literally "of nothing"'},
+                {word: 'oui', trans: 'wee', eng: 'yes', equiv: 'Affirmative response'},
+                {word: 'non', trans: 'nohn', eng: 'no', equiv: 'Negative response'},
+                {word: 'pardon', trans: 'par-DOHN', eng: 'sorry / excuse me', equiv: 'Apology or to get attention'},
+                {word: 'excusez-moi', trans: 'ex-kew-zay-MWAH', eng: 'excuse me', equiv: 'Polite interruption'},
+                {word: 'bon', trans: 'bohn', eng: 'good', equiv: 'Positive quality (masculine)'},
+                {word: 'mauvais', trans: 'moh-VEH', eng: 'bad', equiv: 'Negative quality'},
+                {word: 'eau', trans: 'oh', eng: 'water', equiv: 'The liquid we drink'},
+                {word: 'pain', trans: 'pan', eng: 'bread', equiv: 'Baked staple food'},
+                {word: 'lait', trans: 'leh', eng: 'milk', equiv: 'Dairy drink'},
+                {word: 'maison', trans: 'meh-ZOHN', eng: 'house / home', equiv: 'Where you live'},
+                {word: 'famille', trans: 'fah-MEE', eng: 'family', equiv: 'Your relatives'},
+                {word: 'travail', trans: 'trah-VAI', eng: 'work / job', equiv: 'Employment or task'},
+                {word: 'temps', trans: 'tahn', eng: 'time / weather', equiv: 'Clock time or atmospheric conditions'},
+                {word: 'jour', trans: 'zhoor', eng: 'day', equiv: 'A 24-hour period'},
+                {word: 'nuit', trans: 'nwee', eng: 'night', equiv: 'Dark hours after sunset'},
+                {word: 'ami', trans: 'ah-MEE', eng: 'friend (male)', equiv: 'Male companion'},
+                {word: 'amie', trans: 'ah-MEE', eng: 'friend (female)', equiv: 'Female companion'},
+                {word: 'amour', trans: 'ah-MOOR', eng: 'love', equiv: 'Deep affection'},
+                {word: 'personne', trans: 'pehr-SON', eng: 'person', equiv: 'An individual'},
+                {word: 'femme', trans: 'fahm', eng: 'woman / wife', equiv: 'Adult female person'},
+                {word: 'homme', trans: 'ohm', eng: 'man', equiv: 'Adult male person'},
+                {word: 'garçon', trans: 'gar-SOHN', eng: 'boy', equiv: 'Young male person'},
+                {word: 'fille', trans: 'fee', eng: 'girl / daughter', equiv: 'Young female person'},
+                {word: 'mère', trans: 'mehr', eng: 'mother', equiv: 'Female parent'},
+                {word: 'père', trans: 'pehr', eng: 'father', equiv: 'Male parent'}
+            ],
+            common: [
+                {word: 'aujourd\'hui', trans: 'oh-zhoor-DWEE', eng: 'today', equiv: 'This current day'},
+                {word: 'demain', trans: 'duh-MAN', eng: 'tomorrow', equiv: 'The day after today'},
+                {word: 'hier', trans: 'yehr', eng: 'yesterday', equiv: 'The day before today'},
+                {word: 'maintenant', trans: 'man-tuh-NAHN', eng: 'now', equiv: 'At this moment'},
+                {word: 'après', trans: 'ah-PREH', eng: 'after / later', equiv: 'At a future time'},
+                {word: 'toujours', trans: 'too-ZHOOR', eng: 'always / still', equiv: 'At all times'},
+                {word: 'jamais', trans: 'zhah-MEH', eng: 'never', equiv: 'Not at any time'},
+                {word: 'parfois', trans: 'par-FWAH', eng: 'sometimes', equiv: 'Occasionally'},
+                {word: 'beaucoup', trans: 'boh-KOO', eng: 'much / a lot', equiv: 'Large quantity'},
+                {word: 'peu', trans: 'puh', eng: 'little / few', equiv: 'Small quantity'},
+                {word: 'très', trans: 'treh', eng: 'very', equiv: 'Intensifier'},
+                {word: 'plus', trans: 'plew', eng: 'more', equiv: 'Greater amount'},
+                {word: 'moins', trans: 'mwan', eng: 'less', equiv: 'Smaller amount'},
+                {word: 'bien', trans: 'byan', eng: 'well / good', equiv: 'In a good manner'},
+                {word: 'mal', trans: 'mahl', eng: 'badly / poorly', equiv: 'In a bad manner'},
+                {word: 'clair', trans: 'klehr', eng: 'clear', equiv: 'Obvious or transparent'},
+                {word: 'peut-être', trans: 'puh-TETR', eng: 'maybe / perhaps', equiv: 'Expressing possibility'},
+                {word: 'aussi', trans: 'oh-SEE', eng: 'also / too', equiv: 'In addition'},
+                {word: 'non plus', trans: 'nohn plew', eng: 'neither / either', equiv: 'Negative "also"'},
+                {word: 'comprendre', trans: 'kohm-PRAHN-druh', eng: 'to understand', equiv: 'To comprehend'},
+                {word: 'parler', trans: 'par-LAY', eng: 'to speak / to talk', equiv: 'To communicate with words'},
+                {word: 'écouter', trans: 'ay-koo-TAY', eng: 'to listen', equiv: 'To pay attention with ears'},
+                {word: 'lire', trans: 'leer', eng: 'to read', equiv: 'To look at written text'},
+                {word: 'écrire', trans: 'ay-KREER', eng: 'to write', equiv: 'To make letters and words'},
+                {word: 'savoir', trans: 'sah-VWAHR', eng: 'to know', equiv: 'To have knowledge'},
+                {word: 'penser', trans: 'pahn-SAY', eng: 'to think', equiv: 'To use your mind'},
+                {word: 'vouloir', trans: 'voo-LWAHR', eng: 'to want', equiv: 'To desire'},
+                {word: 'pouvoir', trans: 'poo-VWAHR', eng: 'to be able / can', equiv: 'To have ability'},
+                {word: 'ici', trans: 'ee-SEE', eng: 'here', equiv: 'In this place'},
+                {word: 'là', trans: 'lah', eng: 'there', equiv: 'In that place'}
+            ],
+            intermediate: [
+                {word: 'santé', trans: 'sahn-TAY', eng: 'health', equiv: 'Physical and mental well-being'},
+                {word: 'bonheur', trans: 'boh-NUR', eng: 'happiness', equiv: 'State of joy'},
+                {word: 'problème', trans: 'proh-BLEM', eng: 'problem', equiv: 'A difficulty'},
+                {word: 'solution', trans: 'soh-lew-SYON', eng: 'solution', equiv: 'An answer to a problem'},
+                {word: 'question', trans: 'kes-TYOHN', eng: 'question', equiv: 'Something you ask'},
+                {word: 'réponse', trans: 'ray-POHNS', eng: 'answer', equiv: 'Reply to a question'},
+                {word: 'histoire', trans: 'ees-TWAHR', eng: 'history / story', equiv: 'Past events or narrative'},
+                {word: 'avenir', trans: 'ah-vuh-NEER', eng: 'future', equiv: 'Time that hasn\'t happened'},
+                {word: 'présent', trans: 'pray-ZAHN', eng: 'present', equiv: 'Current time'},
+                {word: 'passé', trans: 'pah-SAY', eng: 'past', equiv: 'Time already gone'},
+                {word: 'intéressant', trans: 'an-tay-reh-SAHN', eng: 'interesting', equiv: 'Catches attention'},
+                {word: 'important', trans: 'an-por-TAHN', eng: 'important', equiv: 'Something that matters'},
+                {word: 'difficile', trans: 'dee-fee-SEEL', eng: 'difficult', equiv: 'Hard to do'},
+                {word: 'facile', trans: 'fah-SEEL', eng: 'easy', equiv: 'Simple to do'},
+                {word: 'rapide', trans: 'rah-PEED', eng: 'fast / quick', equiv: 'High speed'},
+                {word: 'lent', trans: 'lahn', eng: 'slow', equiv: 'Low speed'},
+                {word: 'correct', trans: 'koh-REKT', eng: 'correct', equiv: 'Without mistakes'},
+                {word: 'incorrect', trans: 'an-koh-REKT', eng: 'incorrect', equiv: 'With mistakes'},
+                {word: 'beau', trans: 'boh', eng: 'beautiful / handsome', equiv: 'Pleasing to look at'},
+                {word: 'merveilleux', trans: 'mehr-vay-YUH', eng: 'wonderful', equiv: 'Exceptionally good'},
+                {word: 'dangereux', trans: 'dahn-zhuh-RUH', eng: 'dangerous', equiv: 'Likely to cause harm'},
+                {word: 'sûr', trans: 'sewr', eng: 'safe / sure', equiv: 'Free from danger or certain'},
+                {word: 'possible', trans: 'poh-SEEBL', eng: 'possible', equiv: 'Can be done'},
+                {word: 'impossible', trans: 'an-poh-SEEBL', eng: 'impossible', equiv: 'Cannot be done'},
+                {word: 'espoir', trans: 'es-PWAHR', eng: 'hope', equiv: 'Expectation for good'},
+                {word: 'rêve', trans: 'rehv', eng: 'dream', equiv: 'Aspiration or sleeping vision'},
+                {word: 'objectif', trans: 'ohb-zhek-TEEF', eng: 'goal / objective', equiv: 'What you aim for'},
+                {word: 'succès', trans: 'sewk-SEH', eng: 'success', equiv: 'Achievement of goals'},
+                {word: 'vérité', trans: 'vay-ree-TAY', eng: 'truth', equiv: 'What is real and accurate'},
+                {word: 'mensonge', trans: 'mahn-SOHNZH', eng: 'lie', equiv: 'False statement'}
+            ],
+            advanced: [
+                {word: 'accomplissement', trans: 'ah-kohm-plees-MAHN', eng: 'achievement', equiv: 'Something accomplished'},
+                {word: 'éducation', trans: 'ay-dew-kah-SYON', eng: 'education', equiv: 'Learning and knowledge'},
+                {word: 'développement', trans: 'day-vuh-lohp-MAHN', eng: 'development', equiv: 'Growth or progress'},
+                {word: 'société', trans: 'soh-syay-TAY', eng: 'society', equiv: 'Community of people'},
+                {word: 'culture', trans: 'kewl-TEWR', eng: 'culture', equiv: 'Customs and arts'},
+                {word: 'tradition', trans: 'trah-dee-SYON', eng: 'tradition', equiv: 'Custom passed down'},
+                {word: 'moderne', trans: 'moh-DEHRN', eng: 'modern', equiv: 'Of the present time'},
+                {word: 'ancien', trans: 'ahn-SYAN', eng: 'ancient / old', equiv: 'Very old, from long ago'},
+                {word: 'différence', trans: 'dee-fay-RAHNS', eng: 'difference', equiv: 'What makes things not the same'},
+                {word: 'ressemblance', trans: 'ruh-sahm-BLAHNS', eng: 'similarity', equiv: 'What makes things alike'},
+                {word: 'recherche', trans: 'ruh-SHEHRSH', eng: 'research', equiv: 'Detailed study'},
+                {word: 'découverte', trans: 'day-koo-VEHRT', eng: 'discovery', equiv: 'Finding something new'},
+                {word: 'invention', trans: 'an-vahn-SYON', eng: 'invention', equiv: 'Creating something new'},
+                {word: 'technologie', trans: 'tek-noh-loh-ZHEE', eng: 'technology', equiv: 'Applied science'},
+                {word: 'industrie', trans: 'an-dews-TREE', eng: 'industry', equiv: 'Manufacturing sector'},
+                {word: 'économie', trans: 'ay-koh-noh-MEE', eng: 'economy', equiv: 'System of money and trade'},
+                {word: 'politique', trans: 'poh-lee-TEEK', eng: 'politics', equiv: 'Government and public affairs'},
+                {word: 'gouvernement', trans: 'goo-vehrn-MAHN', eng: 'government', equiv: 'Ruling authority'},
+                {word: 'indépendance', trans: 'an-day-pahn-DAHNS', eng: 'independence', equiv: 'Freedom from control'},
+                {word: 'responsabilité', trans: 'res-pohn-sah-bee-lee-TAY', eng: 'responsibility', equiv: 'Duty to deal with something'}
+            ],
+            phrases: [
+                {word: 'Comment allez-vous?', trans: 'koh-mahn tah-lay-VOO', eng: 'How are you? (formal)', equiv: 'Formal way to ask about well-being'},
+                {word: 'Ça va?', trans: 'sah VAH', eng: 'How\'s it going?', equiv: 'Informal way to ask about well-being'},
+                {word: 'Je vais bien', trans: 'zhuh vay byan', eng: 'I\'m fine', equiv: 'Standard positive response'},
+                {word: 'Très bien', trans: 'treh byan', eng: 'Very well', equiv: 'Enthusiastic positive response'},
+                {word: 'À bientôt', trans: 'ah byan-TOH', eng: 'See you soon', equiv: 'Casual farewell'},
+                {word: 'À demain', trans: 'ah duh-MAN', eng: 'See you tomorrow', equiv: 'Farewell until next day'},
+                {word: 'Bon matin', trans: 'bohn mah-TAN', eng: 'Good morning (Quebec)', equiv: 'Quebec morning greeting'},
+                {word: 'Bonne journée', trans: 'bon zhoor-NAY', eng: 'Have a good day', equiv: 'Daytime farewell'},
+                {word: 'Bonne soirée', trans: 'bon swah-RAY', eng: 'Good evening', equiv: 'Evening greeting'},
+                {word: 'Je m\'appelle', trans: 'zhuh mah-PEL', eng: 'My name is', equiv: 'Introducing yourself'},
+                {word: 'Enchanté', trans: 'ahn-shahn-TAY', eng: 'Nice to meet you', equiv: 'Polite greeting when meeting'},
+                {word: 'Ravi de vous rencontrer', trans: 'rah-VEE duh voo rahn-kohn-TRAY', eng: 'Pleased to meet you', equiv: 'Formal greeting when meeting'},
+                {word: 'Comment vous appelez-vous?', trans: 'koh-mahn vooz ah-play-VOO', eng: 'What\'s your name? (formal)', equiv: 'Formal way to ask someone\'s name'},
+                {word: 'Je ne sais pas', trans: 'zhuh nuh say pah', eng: 'I don\'t know', equiv: 'Expressing lack of knowledge'},
+                {word: 'Permettez-moi', trans: 'pehr-meh-tay-MWAH', eng: 'Allow me', equiv: 'Asking permission politely'},
+                {word: 'Un instant', trans: 'uhn an-STAHN', eng: 'One moment', equiv: 'Asking someone to wait'},
+                {word: 'Pas de problème', trans: 'pah duh proh-BLEM', eng: 'No problem', equiv: 'Dismissing an issue'},
+                {word: 'Ce n\'est pas grave', trans: 'suh nay pah GRAHV', eng: 'It\'s not serious', equiv: 'Don\'t worry about it'},
+                {word: 'Avec plaisir', trans: 'ah-vek play-ZEER', eng: 'With pleasure', equiv: 'Agreeing happily'},
+                {word: 'Bonne chance', trans: 'bon SHAHNSS', eng: 'Good luck', equiv: 'Wishing someone well'},
+                {word: 'Je t\'aime', trans: 'zhuh tem', eng: 'I love you', equiv: 'Expression of romantic love'},
+                {word: 'J\'aime ça', trans: 'zhem SAH', eng: 'I like it', equiv: 'Expressing enjoyment'},
+                {word: 'Qu\'est-ce qui s\'est passé?', trans: 'kes kee say pah-SAY', eng: 'What happened?', equiv: 'Asking about an event'},
+                {word: 'À plus tard', trans: 'ah plew TAR', eng: 'See you later', equiv: 'Casual farewell'},
+                {word: 'Bienvenue', trans: 'byan-vuh-NEW', eng: 'Welcome', equiv: 'Greeting a guest or newcomer'}
+            ],
+            questions: [
+                {word: 'Comment?', trans: 'koh-MAHN', eng: 'How?', equiv: 'Asking about manner'},
+                {word: 'Quoi?', trans: 'kwah', eng: 'What?', equiv: 'Asking about things (informal)'},
+                {word: 'Où?', trans: 'oo', eng: 'Where?', equiv: 'Asking about location'},
+                {word: 'Quand?', trans: 'kahn', eng: 'When?', equiv: 'Asking about time'},
+                {word: 'Pourquoi?', trans: 'poor-KWAH', eng: 'Why?', equiv: 'Asking for reason'},
+                {word: 'Qui?', trans: 'kee', eng: 'Who?', equiv: 'Asking about people'},
+                {word: 'Combien?', trans: 'kohm-BYAN', eng: 'How much / How many?', equiv: 'Asking about quantity'},
+                {word: 'Quel?', trans: 'kel', eng: 'Which / What?', equiv: 'Asking to identify'},
+                {word: 'De qui?', trans: 'duh KEE', eng: 'Whose?', equiv: 'Asking about possession'},
+                {word: 'D\'où?', trans: 'doo', eng: 'From where?', equiv: 'Asking about origin'},
+                {word: 'Où allez-vous?', trans: 'oo ah-lay-VOO', eng: 'Where are you going?', equiv: 'Asking about destination'},
+                {word: 'Dans quel but?', trans: 'dahn kel BEW', eng: 'For what purpose?', equiv: 'Asking about purpose'},
+                {word: 'Combien de temps?', trans: 'kohm-byan duh tahn', eng: 'How long?', equiv: 'Asking about duration'},
+                {word: 'Parlez-vous anglais?', trans: 'par-lay-voo ahn-GLEH', eng: 'Do you speak English?', equiv: 'Asking if someone speaks English'},
+                {word: 'Puis-je demander?', trans: 'pweezh duh-mahn-DAY', eng: 'May I ask?', equiv: 'Politely requesting to ask'}
+            ],
+            food: [
+                {word: 'nourriture', trans: 'noo-ree-TEWR', eng: 'food', equiv: 'Things we eat'},
+                {word: 'petit déjeuner', trans: 'puh-TEE day-zhuh-NAY', eng: 'breakfast', equiv: 'Morning meal'},
+                {word: 'déjeuner', trans: 'day-zhuh-NAY', eng: 'lunch', equiv: 'Midday meal'},
+                {word: 'dîner', trans: 'dee-NAY', eng: 'dinner', equiv: 'Evening meal'},
+                {word: 'café', trans: 'kah-FAY', eng: 'coffee', equiv: 'Hot caffeinated drink'},
+                {word: 'thé', trans: 'tay', eng: 'tea', equiv: 'Hot drink from leaves'},
+                {word: 'jus', trans: 'zhew', eng: 'juice', equiv: 'Liquid from fruits'},
+                {word: 'viande', trans: 'vyahnd', eng: 'meat', equiv: 'Animal flesh as food'},
+                {word: 'poisson', trans: 'pwah-SOHN', eng: 'fish', equiv: 'Aquatic animal as food'},
+                {word: 'poulet', trans: 'poo-LEH', eng: 'chicken', equiv: 'Poultry meat'},
+                {word: 'légumes', trans: 'lay-GEWM', eng: 'vegetables', equiv: 'Plant foods'},
+                {word: 'fruits', trans: 'frwee', eng: 'fruits', equiv: 'Sweet plant products'},
+                {word: 'pomme', trans: 'pohm', eng: 'apple', equiv: 'Round fruit'},
+                {word: 'banane', trans: 'bah-NAHN', eng: 'banana', equiv: 'Yellow curved fruit'},
+                {word: 'pomme de terre', trans: 'pohm duh tehr', eng: 'potato', equiv: 'Starchy vegetable (literally "apple of earth")'},
+                {word: 'salade', trans: 'sah-LAHD', eng: 'salad', equiv: 'Mixed vegetables dish'},
+                {word: 'soupe', trans: 'soop', eng: 'soup', equiv: 'Hot liquid dish'},
+                {word: 'riz', trans: 'ree', eng: 'rice', equiv: 'Grain staple food'},
+                {word: 'haricots', trans: 'ah-ree-KOH', eng: 'beans', equiv: 'Legume food'},
+                {word: 'fromage', trans: 'froh-MAHZH', eng: 'cheese', equiv: 'Dairy product'},
+                {word: 'beurre', trans: 'bur', eng: 'butter', equiv: 'Dairy fat'},
+                {word: 'sucre', trans: 'sewkr', eng: 'sugar', equiv: 'Sweet white crystals'},
+                {word: 'sel', trans: 'sel', eng: 'salt', equiv: 'White seasoning'},
+                {word: 'délicieux', trans: 'day-lee-SYUH', eng: 'delicious', equiv: 'Tasting very good'},
+                {word: 'Bon appétit', trans: 'bohn ah-pay-TEE', eng: 'Enjoy your meal', equiv: 'Said before eating'}
+            ],
+            travel: [
+                {word: 'voyage', trans: 'voh-YAHZH', eng: 'trip / journey', equiv: 'Travel to another place'},
+                {word: 'avion', trans: 'ah-VYOHN', eng: 'airplane', equiv: 'Flying vehicle'},
+                {word: 'train', trans: 'tran', eng: 'train', equiv: 'Railway transport'},
+                {word: 'autobus', trans: 'oh-toh-BEWS', eng: 'bus', equiv: 'Large passenger vehicle'},
+                {word: 'voiture', trans: 'vwah-TEWR', eng: 'car', equiv: 'Personal vehicle'},
+                {word: 'taxi', trans: 'tak-SEE', eng: 'taxi', equiv: 'Hired car with driver'},
+                {word: 'métro', trans: 'may-TROH', eng: 'subway', equiv: 'Underground train'},
+                {word: 'gare', trans: 'gar', eng: 'station', equiv: 'Transport terminal'},
+                {word: 'aéroport', trans: 'ah-ay-roh-POR', eng: 'airport', equiv: 'Where planes depart'},
+                {word: 'hôtel', trans: 'oh-TEL', eng: 'hotel', equiv: 'Temporary lodging'},
+                {word: 'passeport', trans: 'pahs-POR', eng: 'passport', equiv: 'Travel document'},
+                {word: 'billet', trans: 'bee-YEH', eng: 'ticket', equiv: 'Travel pass'},
+                {word: 'bagages', trans: 'bah-GAZH', eng: 'luggage', equiv: 'Suitcases and bags'},
+                {word: 'carte', trans: 'kart', eng: 'map / card', equiv: 'Visual location guide'},
+                {word: 'rue', trans: 'rew', eng: 'street', equiv: 'City road'},
+                {word: 'ville', trans: 'veel', eng: 'city', equiv: 'Large populated area'},
+                {word: 'pays', trans: 'pay-EE', eng: 'country', equiv: 'Nation'},
+                {word: 'musée', trans: 'mew-ZAY', eng: 'museum', equiv: 'Place exhibiting artifacts'},
+                {word: 'restaurant', trans: 'res-toh-RAHN', eng: 'restaurant', equiv: 'Place to eat meals'},
+                {word: 'magasin', trans: 'mah-gah-ZAN', eng: 'store / shop', equiv: 'Place to buy things'},
+                {word: 'Où sont les toilettes?', trans: 'oo sohn lay twah-LET', eng: 'Where is the bathroom?', equiv: 'Important travel question'},
+                {word: 'Je suis perdu', trans: 'zhuh swee pehr-DEW', eng: 'I am lost (male)', equiv: 'Asking for directions'},
+                {word: 'Aidez-moi s\'il vous plaît', trans: 'ay-day-mwah seel voo PLEH', eng: 'Help me please', equiv: 'Requesting assistance'}
+            ],
+            business: [
+                {word: 'travail', trans: 'trah-VAI', eng: 'work / job', equiv: 'Employment'},
+                {word: 'entreprise', trans: 'ahn-truh-PREEZ', eng: 'company', equiv: 'Business organization'},
+                {word: 'bureau', trans: 'bew-ROH', eng: 'office', equiv: 'Workplace'},
+                {word: 'réunion', trans: 'ray-ew-NYOHN', eng: 'meeting', equiv: 'Gathering for discussion'},
+                {word: 'projet', trans: 'proh-ZHEH', eng: 'project', equiv: 'Planned undertaking'},
+                {word: 'argent', trans: 'ar-ZHAHN', eng: 'money', equiv: 'Currency'},
+                {word: 'affaires', trans: 'ah-FEHR', eng: 'business', equiv: 'Commercial activity'},
+                {word: 'contrat', trans: 'kohn-TRAH', eng: 'contract', equiv: 'Legal agreement'},
+                {word: 'accord', trans: 'ah-KOR', eng: 'agreement', equiv: 'Mutual understanding'},
+                {word: 'client', trans: 'klee-AHN', eng: 'client / customer', equiv: 'Person buying services'},
+                {word: 'partenaire', trans: 'par-tuh-NEHR', eng: 'partner', equiv: 'Business associate'},
+                {word: 'directeur', trans: 'dee-rek-TUR', eng: 'director', equiv: 'Company leader'},
+                {word: 'gestionnaire', trans: 'zhes-tyoh-NEHR', eng: 'manager', equiv: 'Person managing operations'},
+                {word: 'employé', trans: 'ahm-plwah-YAY', eng: 'employee', equiv: 'Worker'},
+                {word: 'salaire', trans: 'sah-LEHR', eng: 'salary', equiv: 'Payment for work'},
+                {word: 'document', trans: 'doh-kew-MAHN', eng: 'document', equiv: 'Official paper'},
+                {word: 'rapport', trans: 'rah-POR', eng: 'report', equiv: 'Written account'},
+                {word: 'présentation', trans: 'pray-zahn-tah-SYOHN', eng: 'presentation', equiv: 'Formal showing of info'},
+                {word: 'urgent', trans: 'ewer-ZHAHN', eng: 'urgent', equiv: 'Needing immediate attention'},
+                {word: 'efficace', trans: 'eh-fee-KAHS', eng: 'effective', equiv: 'Producing desired results'}
+            ]
+        };
+
+        let recognition;
+        let isListening = false;
+        let currentWordList = wordLists.basic;
+        let currentIndex = 0;
+        let correctCount = 0;
+        let totalCount = 0;
+        let streakCount = 0;
+        let inputMode = 'voice';
+
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function init() {
+            currentWordList = shuffle(currentWordList);
+            showWord();
+
+            const keyboardInput = document.getElementById('keyboard-input');
+            keyboardInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const typed = keyboardInput.value;
+                    document.getElementById('feedback').textContent = `You typed: "${typed}"`;
+                    checkWord(typed);
+                    keyboardInput.value = '';
+                }
+            });
+
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'fr-FR';
+                recognition.continuous = true;
+                recognition.interimResults = false;
+
+                recognition.onresult = (event) => {
+                    const last = event.results.length - 1;
+                    const spoken = event.results[last][0].transcript.toLowerCase().trim();
+
+                    document.getElementById('feedback').textContent = `You said: "${spoken}"`;
+                    checkWord(spoken);
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    if (event.error === 'no-speech') {
+                        return;
+                    }
+                    if (event.error === 'not-allowed' || event.error === 'network') {
+                        document.getElementById('feedback').textContent = '⚠️ Speech recognition not working. Try Keyboard mode instead!';
+                        document.getElementById('status').textContent = '⚠️ Switch to Keyboard mode or try Chrome/Firefox';
+                        document.getElementById('status').className = 'status waiting';
+                        if (isListening) {
+                            toggleRecognition();
+                        }
+                    }
+                };
+
+                recognition.onend = () => {
+                    if (isListening) {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.error('Could not restart recognition:', e);
+                        }
+                    }
+                };
+            } else {
+                document.getElementById('feedback').textContent = '⚠️ Speech recognition not available. Use Keyboard mode!';
+                document.getElementById('input-mode').value = 'keyboard';
+                changeInputMode();
+            }
+        }
+
+        function showWord() {
+            const current = currentWordList[currentIndex];
+            document.getElementById('word').textContent = current.word;
+            document.getElementById('transcription').textContent = current.trans;
+            document.getElementById('translation').textContent = current.eng;
+            document.getElementById('english-equiv').textContent = current.equiv;
+            document.getElementById('card').className = 'card';
+        }
+
+        function checkWord(spoken) {
+            const current = currentWordList[currentIndex];
+            const target = current.word.toLowerCase().replace(/[.,!?¿¡']/g, '').trim();
+            const spokenClean = spoken.toLowerCase().replace(/[.,!?¿¡']/g, '').trim();
+
+            if (spokenClean === target || spokenClean.includes(target) || target.includes(spokenClean)) {
+                correctCount++;
+                streakCount++;
+                totalCount++;
+
+                document.getElementById('card').className = 'card correct';
+                document.getElementById('feedback').textContent = '✓ Correct!';
+
+                updateStats();
+
+                setTimeout(() => {
+                    nextWord();
+                }, 800);
+            }
+        }
+
+        function nextWord() {
+            currentIndex++;
+            if (currentIndex >= currentWordList.length) {
+                currentIndex = 0;
+                currentWordList = shuffle(currentWordList);
+            }
+
+            showWord();
+            document.getElementById('feedback').textContent = '';
+        }
+
+        function toggleRecognition() {
+            if (!recognition) {
+                alert('Speech recognition not initialized!');
+                return;
+            }
+
+            isListening = !isListening;
+            const btn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            const card = document.getElementById('card');
+
+            if (isListening) {
+                recognition.start();
+                btn.textContent = 'Stop Voice';
+                btn.style.background = '#dc2626';
+                status.textContent = '🎤 Listening... Say the word!';
+                status.className = 'status listening';
+                card.classList.add('listening');
+            } else {
+                recognition.stop();
+                btn.textContent = 'Start Voice';
+                btn.style.background = '#764ba2';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+                card.classList.remove('listening');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('total-count').textContent = totalCount;
+            document.getElementById('streak-count').textContent = streakCount;
+        }
+
+        function changeDifficulty() {
+            const difficulty = document.getElementById('difficulty').value;
+            currentWordList = shuffle([...wordLists[difficulty]]);
+            currentIndex = 0;
+            streakCount = 0;
+            showWord();
+            updateStats();
+        }
+
+        function changeInputMode() {
+            inputMode = document.getElementById('input-mode').value;
+            const keyboardInput = document.getElementById('keyboard-input');
+            const startBtn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+
+            if (inputMode === 'keyboard') {
+                if (isListening) {
+                    toggleRecognition();
+                }
+
+                keyboardInput.classList.remove('hidden');
+                startBtn.style.display = 'none';
+                status.textContent = '⌨️ Type the word and press Enter';
+                status.className = 'status listening';
+                keyboardInput.focus();
+            } else {
+                keyboardInput.classList.add('hidden');
+                startBtn.style.display = 'inline-block';
+                status.textContent = 'Click Start Voice to begin';
+                status.className = 'status waiting';
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
